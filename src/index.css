@@ -1,111 +1,88 @@
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --desk-bg-inner: #392e27;
+  --desk-bg-outer: #231c18;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  /* Vintage hardware beige chassis palette */
+  --chassis-top: #e3d6c2;
+  --chassis-mid: #d7c7af;
+  --chassis-bot: #cbb99e;
+  --chassis-edge-light: rgba(255, 250, 241, 0.72);
+  --chassis-edge-dark: rgba(54, 41, 28, 0.42);
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  /* Recessed edit tray olive-taupe palette */
+  --tray-top: #b1a18a;
+  --tray-bot: #a4937b;
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  /* Sculpted beige keycaps */
+  --key-top: #e8dcc8;
+  --key-mid: #d8c8b0;
+  --key-bot: #c3b095;
+  --key-ink: #171411;
+
+  /* Signal orange hardware LED / active pad / START button */
+  --orange-bright: #fa7b19;
+  --orange-mid: #ec640c;
+  --orange-deep: #cf4c04;
+  --orange-glow: rgba(242, 102, 14, 0.55);
+
+  /* Charcoal black hardware buttons / knob */
+  --dark-top: #34312f;
+  --dark-mid: #232120;
+  --dark-bot: #151413;
+
+  /* Retro accent stripes */
+  --stripe-terracotta: #c24212;
+  --stripe-ochre: #b77c19;
+
+  /* Engraved ink */
+  --ink-primary: #181411;
+  --ink-muted: #463b30;
+
+  --font-display: 'Barlow Condensed', 'DIN Condensed', 'Arial Narrow', 'Impact', sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
-}
-
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
+html,
 body {
   margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: radial-gradient(circle at 50% 25%, var(--desk-bg-inner) 0%, var(--desk-bg-outer) 78%);
+  color: var(--ink-primary);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
 }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+#root {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(10px, 2.6vw, 32px);
 }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
+button {
+  font-family: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
-}
-
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--orange-bright);
+  outline-offset: 2px;
 }

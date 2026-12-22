@@ -1,184 +1,1393 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-  margin-bottom: 24px;
+/* ============================================================================
+   PULSE / M-01 — Tactile Vintage Hardware Metronome Stylesheet
+   Responsive across Desktop (>= 900px), Tablet (640-899px), Mobile (< 640px)
+   ============================================================================ */
 
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+.stage {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
-.hero {
+/* ---------- MAIN CHASSIS ---------- */
+.chassis {
   position: relative;
-
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
-  }
-
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
-}
-
-#center {
+  width: min(100%, 920px);
+  border-radius: 22px;
+  padding: 20px 26px 22px;
+  background: linear-gradient(
+    168deg,
+    var(--chassis-top) 0%,
+    var(--chassis-mid) 48%,
+    var(--chassis-bot) 100%
+  );
+  border: 1.5px solid rgba(90, 72, 52, 0.55);
+  box-shadow:
+    inset 0 2px 1px var(--chassis-edge-light),
+    inset 0 -3px 5px rgba(72, 56, 38, 0.32),
+    inset 2px 0 3px rgba(255, 250, 240, 0.35),
+    inset -2px 0 4px rgba(64, 49, 32, 0.25),
+    0 24px 56px rgba(0, 0, 0, 0.62),
+    0 8px 18px rgba(0, 0, 0, 0.42);
   display: flex;
   flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
+  gap: 13px;
+  overflow: visible;
 }
 
-#next-steps {
+/* Micro-grain powder-coated aluminum/ABS texture */
+.chassis-grain {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0.085;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+/* ---------- CORNER PHILLIPS SCREWS ---------- */
+.corner-screw {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  z-index: 3;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 0 rgba(255, 250, 240, 0.5));
+}
+.screw-tl { top: 14px; left: 14px; }
+.screw-tr { top: 14px; right: 14px; }
+.screw-bl { bottom: 13px; left: 14px; }
+.screw-br { bottom: 13px; right: 14px; }
+
+/* ---------- HEADER & RETRO STRIPES ---------- */
+.chassis-header {
+  position: relative;
+  z-index: 2;
   display: flex;
-  border-top: 1px solid var(--border);
-  text-align: left;
-
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
-  }
-
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    text-align: center;
-  }
+  flex-direction: column;
+  gap: 6px;
 }
 
-#docs {
-  border-right: 1px solid var(--border);
-
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
-}
-
-#next-steps ul {
-  list-style: none;
-  padding: 0;
+.header-brand-row {
   display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 0 26px;
+}
+
+.brand-model {
+  margin: 0;
+  font-size: clamp(28px, 4.1vw, 43px);
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  line-height: 0.98;
+  color: var(--ink-primary);
+  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.55);
+}
+
+.brand-subtitle {
+  display: flex;
+  gap: 0.28em;
+  font-size: clamp(16px, 2.2vw, 25px);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  color: var(--ink-primary);
+  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.5);
+}
+
+.header-stripes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0 2px;
+}
+
+.stripe {
+  height: 9px;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.2), 0 1px 0 rgba(255, 250, 240, 0.35);
+}
+
+.stripe--terracotta {
+  background: linear-gradient(180deg, #cf4815 0%, var(--stripe-terracotta) 100%);
+}
+
+.stripe--ochre {
+  background: linear-gradient(180deg, #c6881f 0%, var(--stripe-ochre) 100%);
+}
+
+/* ---------- RECESSED HARDWARE PANEL BAYS ---------- */
+.panel-bay {
+  position: relative;
+  z-index: 2;
+  border-radius: 13px;
+  border: 1.25px solid rgba(82, 65, 46, 0.42);
+  background: linear-gradient(180deg, rgba(164, 144, 118, 0.14) 0%, rgba(255, 250, 240, 0.06) 100%);
+  box-shadow:
+    inset 0 1.5px 2px rgba(64, 49, 32, 0.18),
+    0 1.5px 0 rgba(255, 250, 240, 0.65);
+}
+
+.panel-label {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink-primary);
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.55);
+  line-height: 1;
+}
+
+/* ---------- TOP CONTROL BAY (DESKTOP / TABLET) ---------- */
+.control-bay {
+  display: grid;
+  grid-template-columns: 1.28fr 2px 1.28fr 2px 1.08fr 2px 0.72fr;
+  align-items: center;
+  padding: 12px 18px;
+  gap: 10px;
+}
+
+.ctrl-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.ctrl-divider {
+  width: 2px;
+  height: 112px;
+  background: linear-gradient(
+    90deg,
+    rgba(66, 52, 36, 0.34) 0%,
+    rgba(66, 52, 36, 0.34) 50%,
+    rgba(255, 250, 240, 0.6) 50%,
+    rgba(255, 250, 240, 0.6) 100%
+  );
+  border-radius: 1px;
+}
+
+/* ---------- 7-SEGMENT LED TEMPO DISPLAY ---------- */
+.ctrl-tempo {
   gap: 8px;
-  margin: 32px 0 0;
-
-  .logo {
-    height: 18px;
-  }
-
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
-    display: flex;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
-  }
-
-  @media (max-width: 1024px) {
-    margin-top: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-  }
+  padding: 0 4px;
 }
 
-#spacer {
-  height: 88px;
-  border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
-  }
-}
-
-.ticks {
+.led-bezel {
   position: relative;
   width: 100%;
+  max-width: 215px;
+  aspect-ratio: 2.38 / 1;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #0d0b0a 0%, #171311 58%, #100d0c 100%);
+  border: 2px solid #2b241d;
+  box-shadow:
+    inset 0 4px 10px rgba(0, 0, 0, 0.92),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    0 2px 0 rgba(255, 250, 240, 0.68),
+    0 -1px 0 rgba(48, 36, 24, 0.45);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
 
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
+.led-glass-glare {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    172deg,
+    rgba(255, 245, 232, 0.11) 0%,
+    rgba(255, 245, 232, 0.03) 34%,
+    transparent 35%
+  );
+  pointer-events: none;
+}
+
+.led-svg {
+  width: 92%;
+  height: 88%;
+  display: block;
+}
+
+.led-seg {
+  transition: fill 70ms ease;
+}
+
+.led-seg--off {
+  fill: rgba(112, 46, 12, 0.22);
+}
+
+.led-seg--on {
+  fill: #ff821a;
+  filter: url(#led-glow);
+}
+
+.led-bpm-label {
+  fill: #f07616;
+  filter: drop-shadow(0 0 4px rgba(255, 118, 18, 0.55));
+}
+
+.led-edit-wrap {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 0 12px;
+}
+
+.led-edit-input {
+  width: 92px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid #ff821a;
+  color: #ff8e2b;
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 800;
+  text-align: right;
+  outline: none;
+  text-shadow: 0 0 10px rgba(255, 126, 20, 0.65);
+}
+
+.led-edit-input::-webkit-inner-spin-button,
+.led-edit-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.led-edit-unit {
+  color: #f07616;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* ---------- ROTARY TEMPO KNOB ---------- */
+.ctrl-knob {
+  padding: 0;
+}
+
+.tempo-knob {
+  width: min(100%, 172px);
+  aspect-ratio: 180 / 174;
+  cursor: grab;
+  touch-action: none;
+  border-radius: 50%;
+}
+
+.tempo-knob:active {
+  cursor: grabbing;
+}
+
+.tempo-knob-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.knob-scale-label {
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 700;
+  fill: var(--ink-primary);
+  letter-spacing: -0.02em;
+}
+
+/* ---------- SCULPTED HARDWARE KEYCAPS (SHARED BASE) ---------- */
+.hw-key {
+  position: relative;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    transform 65ms ease,
+    box-shadow 90ms ease,
+    background 90ms ease,
+    border-color 90ms ease;
+}
+
+.hw-key--beige {
+  background: linear-gradient(180deg, var(--key-top) 0%, var(--key-mid) 58%, var(--key-bot) 100%);
+  border: 1.5px solid rgba(58, 45, 31, 0.56);
+  color: var(--key-ink);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 252, 245, 0.8),
+    inset 0 -2.5px 3px rgba(74, 58, 40, 0.3),
+    0 3.5px 5px rgba(28, 20, 12, 0.34),
+    0 1.5px 1px rgba(28, 20, 12, 0.44);
+}
+
+.hw-key--beige:hover {
+  background: linear-gradient(180deg, #efe4d2 0%, #dfd0b8 58%, #cab79c 100%);
+}
+
+.hw-key--beige:active,
+.hw-key--beige.is-flashing {
+  transform: translateY(1.5px);
+  box-shadow:
+    inset 0 2px 3px rgba(58, 45, 31, 0.34),
+    inset 0 -1px 1px rgba(255, 250, 240, 0.4),
+    0 1px 2px rgba(28, 20, 12, 0.36);
+}
+
+.hw-key--orange-selected {
+  background: linear-gradient(180deg, #fb9228 0%, #ee7011 55%, #d65407 100%);
+  border: 1.5px solid #8a3404;
+  color: #15100c;
+  box-shadow:
+    inset 0 2px 1.5px rgba(255, 224, 180, 0.72),
+    inset 0 -2.5px 3px rgba(112, 36, 4, 0.42),
+    0 3px 6px rgba(180, 72, 8, 0.38),
+    0 1px 2px rgba(28, 16, 6, 0.45);
+}
+
+.hw-key--orange-selected:active {
+  transform: translateY(1.5px);
+}
+
+/* ---------- - / + AND TAP MODULE ---------- */
+.ctrl-nudge-tap {
+  gap: 10px;
+  width: 100%;
+  max-width: 186px;
+  margin: 0 auto;
+}
+
+.nudge-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+
+.hw-key--nudge {
+  height: 46px;
+}
+
+.nudge-symbol {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1;
+  transform: translateY(-1px);
+}
+
+.hw-key--tap {
+  width: 100%;
+  height: 48px;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- METER SELECTOR ---------- */
+.ctrl-meter {
+  position: relative;
+  gap: 7px;
+  width: 100%;
+}
+
+.meter-rocker {
+  width: 100%;
+  max-width: 112px;
+  border-radius: 11px;
+  overflow: hidden;
+  border: 1.5px solid rgba(58, 45, 31, 0.62);
+  background: linear-gradient(180deg, var(--key-top) 0%, var(--key-mid) 50%, var(--key-bot) 100%);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 252, 245, 0.75),
+    0 3.5px 5px rgba(28, 20, 12, 0.34),
+    0 1.5px 1px rgba(28, 20, 12, 0.44);
+  display: flex;
+  flex-direction: column;
+}
+
+.meter-step-btn {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  height: 29px;
+  width: 100%;
+  background: linear-gradient(180deg, rgba(255, 250, 240, 0.32) 0%, rgba(164, 144, 118, 0.14) 100%);
+}
+
+.meter-step-btn--up {
+  border-bottom: 1.5px solid rgba(58, 45, 31, 0.42);
+}
+
+.meter-step-btn--down {
+  border-top: 1.5px solid rgba(58, 45, 31, 0.42);
+}
+
+.meter-step-btn:hover {
+  background: rgba(255, 252, 245, 0.45);
+}
+
+.meter-step-btn:active {
+  transform: none;
+  background: rgba(74, 58, 40, 0.18);
+  box-shadow: inset 0 2px 3px rgba(48, 36, 24, 0.3);
+}
+
+.meter-arrow-svg {
+  width: 13px;
+  height: 9px;
+  color: var(--ink-primary);
+}
+
+.meter-display-btn {
+  height: 46px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, rgba(245, 236, 222, 0.45) 0%, rgba(214, 198, 174, 0.45) 100%);
+}
+
+.meter-display-btn:hover {
+  background: rgba(255, 250, 242, 0.55);
+}
+
+.meter-value {
+  font-size: 31px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--ink-primary);
+  line-height: 1;
+}
+
+.meter-mobile-btn {
+  display: none;
+}
+
+/* Meter Quick Picker Popover */
+.meter-popover {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 40;
+  width: 248px;
+  padding: 12px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #b8a890 0%, #9f8e76 100%);
+  border: 1.5px solid rgba(48, 36, 24, 0.65);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 250, 240, 0.35),
+    0 16px 32px rgba(0, 0, 0, 0.52);
+}
+
+.meter-popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #1d1712;
+}
+
+.meter-popover-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.meter-option-btn {
+  height: 36px;
+  border-radius: 7px;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- MIDDLE BEAT PAD BAY ---------- */
+.pads-bay {
+  display: grid;
+  grid-template-columns: 76px 1fr 76px;
+  align-items: center;
+  padding: 14px 18px 16px;
+  gap: 18px;
+}
+
+/* Decorative speaker ventilation slots */
+.speaker-grille {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 4px;
+}
+
+.speaker-slot {
+  display: block;
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #3c3228 0%, #5b4d3f 65%, #756453 100%);
+  box-shadow:
+    inset 0 2px 2.5px rgba(0, 0, 0, 0.72),
+    0 1.5px 0 rgba(255, 250, 240, 0.65);
+}
+
+.beat-pads-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--desktop-cols, 4), minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  max-width: 660px;
+  margin: 0 auto;
+}
+
+.beat-pad-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.beat-pad {
+  width: 100%;
+  aspect-ratio: 1.12 / 1;
+  min-height: 92px;
+  border-radius: 12px;
+  padding: 10px;
+  flex-direction: column;
+}
+
+.beat-pads-grid--dense .beat-pad {
+  min-height: 76px;
+  aspect-ratio: 1.05 / 1;
+  padding: 7px;
+}
+
+.beat-pad-index {
+  position: absolute;
+  top: 7px;
+  left: 10px;
+  font-size: 20px;
+  font-weight: 800;
+  font-style: italic;
+  line-height: 1;
+  color: inherit;
+  opacity: 0.92;
+}
+
+.beat-pads-grid--dense .beat-pad-index {
+  font-size: 16px;
+  top: 5px;
+  left: 7px;
+}
+
+/* Subtle accent LED indicator pip on Beat 01 */
+.beat-accent-dot {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c84b10;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 220, 180, 0.6),
+    0 0 4px rgba(210, 74, 12, 0.45);
+}
+
+.beat-accent-dot.is-lit {
+  background: #fff3d6;
+  box-shadow: 0 0 8px #ffffff;
+}
+
+.beat-pad-icon-wrap {
+  width: 72%;
+  max-width: 90px;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.beat-pad-icon {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+@keyframes subPulse {
+  0% {
+    transform: scale(1.09);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.beat-pad-icon-wrap.is-pulsing {
+  animation: subPulse 110ms ease-out;
+}
+
+/* Active illuminated playing beat pad (vivid orange hardware LED) */
+.beat-pad--active {
+  background: linear-gradient(180deg, #ff811e 0%, #f1640a 52%, #d84b03 100%);
+  border: 1.5px solid #8a2e02;
+  color: #140d08;
+  box-shadow:
+    inset 0 2px 2px rgba(255, 228, 186, 0.72),
+    inset 0 -3px 4px rgba(122, 36, 2, 0.48),
+    0 0 18px rgba(245, 102, 12, 0.55),
+    0 4px 8px rgba(28, 16, 6, 0.4);
+}
+
+/* Visual cue when a muted/rest beat is the current beat */
+.beat-pad--active-muted {
+  background: linear-gradient(180deg, #e7b57d 0%, #d79c5f 55%, #bf8246 100%);
+  border: 1.5px solid #8c5522;
+  color: #1c130c;
+  box-shadow:
+    inset 0 2px 1.5px rgba(255, 236, 210, 0.6),
+    inset 0 -2.5px 3px rgba(96, 54, 16, 0.35),
+    0 0 10px rgba(226, 134, 42, 0.35),
+    0 3px 6px rgba(28, 20, 12, 0.34);
+}
+
+/* Selected-for-editing orange highlight frame (matches Beat 03 in reference!) */
+.beat-pad--editing {
+  outline: none;
+  box-shadow:
+    inset 0 0 0 2.5px #f06a0d,
+    inset 0 2px 2px rgba(255, 248, 236, 0.7),
+    0 0 0 2px #ef670c,
+    0 0 12px rgba(239, 103, 12, 0.42),
+    0 4px 6px rgba(28, 20, 12, 0.38);
+}
+
+.beat-pad--active.beat-pad--editing {
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 234, 202, 0.78),
+    0 0 0 2.5px #ff7e1a,
+    0 0 20px rgba(248, 108, 14, 0.65),
+    0 4px 8px rgba(28, 16, 6, 0.42);
+}
+
+/* Orange downward pointer caret connecting selected beat pad to EDIT BEAT tray */
+.beat-pad-caret {
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  border-top: 9px solid #ef670c;
+  filter: drop-shadow(0 2px 2px rgba(42, 22, 6, 0.45));
+  z-index: 4;
+}
+
+/* ---------- EDIT BEAT SUBDIVISION DRAWER ---------- */
+.edit-tray {
+  position: relative;
+  z-index: 2;
+  border-radius: 13px;
+  padding: 12px 18px 18px;
+  background: linear-gradient(180deg, var(--tray-top) 0%, var(--tray-bot) 100%);
+  border: 1.5px solid rgba(64, 50, 34, 0.56);
+  box-shadow:
+    inset 0 4px 10px rgba(46, 35, 24, 0.34),
+    inset 0 -1px 0 rgba(255, 250, 240, 0.35),
+    0 1.5px 0 rgba(255, 250, 240, 0.68);
+  animation: trayReveal 160ms ease-out;
+}
+
+@keyframes trayReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.edit-tray-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  gap: 8px;
+}
+
+.edit-tray-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.edit-tray-title {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ink-primary);
+  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.32);
+}
+
+.edit-tray-subname {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(24, 20, 16, 0.68);
+}
+
+.edit-tray-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tray-apply-all-btn {
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--ink-primary);
+  background: rgba(234, 222, 204, 0.55);
+  border: 1px solid rgba(58, 45, 31, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 252, 245, 0.6),
+    0 1px 2px rgba(28, 20, 12, 0.25);
+  transition: background 90ms ease, transform 60ms ease;
+}
+
+.tray-apply-all-btn:hover {
+  background: rgba(244, 234, 218, 0.85);
+}
+
+.tray-apply-all-btn:active {
+  transform: translateY(1px);
+}
+
+.tray-close-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink-primary);
+  transition: background 90ms ease;
+}
+
+.tray-close-btn:hover {
+  background: rgba(24, 20, 16, 0.12);
+}
+
+.subdivision-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 9px;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.sub-btn {
+  height: 58px;
+  border-radius: 9px;
+  padding: 6px 8px;
+}
+
+.sub-btn-icon {
+  width: 100%;
+  max-width: 64px;
+  height: 100%;
+  display: block;
+}
+
+/* ---------- BOTTOM TRANSPORT & ACCENT BAR ---------- */
+.transport-bar {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 4px 20px 2px;
+}
+
+.footer-stripes {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.footer-stripe {
+  height: 9px;
+  border-radius: 1px;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.18), 0 1px 0 rgba(255, 250, 240, 0.35);
+}
+
+.footer-stripe--terracotta {
+  background: linear-gradient(180deg, #cf4815 0%, var(--stripe-terracotta) 100%);
+}
+
+.footer-stripe--ochre {
+  background: linear-gradient(180deg, #c6881f 0%, var(--stripe-ochre) 100%);
+}
+
+.transport-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.hw-key--start {
+  min-width: 224px;
+  height: 58px;
+  border-radius: 11px;
+  gap: 10px;
+  font-size: 29px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #140f0b;
+  background: linear-gradient(180deg, #fa7c1c 0%, #ea620b 55%, #cf4c04 100%);
+  border: 1.5px solid #7d2c02;
+  box-shadow:
+    inset 0 2px 1.5px rgba(255, 224, 184, 0.72),
+    inset 0 -3px 4px rgba(114, 38, 4, 0.45),
+    0 4px 7px rgba(28, 18, 10, 0.42),
+    0 1.5px 1px rgba(28, 18, 10, 0.5);
+}
+
+.hw-key--start:hover {
+  background: linear-gradient(180deg, #ff882b 0%, #f16912 55%, #d65206 100%);
+}
+
+.hw-key--start:active {
+  transform: translateY(1.5px);
+}
+
+.hw-key--start.is-running {
+  box-shadow:
+    inset 0 2px 3px rgba(255, 232, 198, 0.8),
+    inset 0 -2px 3px rgba(114, 38, 4, 0.45),
+    0 0 18px rgba(248, 112, 16, 0.52),
+    0 2px 5px rgba(28, 18, 10, 0.42);
+}
+
+.hw-key--stop {
+  min-width: 176px;
+  height: 58px;
+  border-radius: 11px;
+  gap: 10px;
+  font-size: 29px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #ece4d6;
+  background: linear-gradient(180deg, var(--dark-top) 0%, var(--dark-mid) 55%, var(--dark-bot) 100%);
+  border: 1.5px solid #0c0b0a;
+  box-shadow:
+    inset 0 2px 1px rgba(255, 250, 240, 0.16),
+    inset 0 -3px 4px rgba(0, 0, 0, 0.65),
+    0 4px 7px rgba(20, 14, 8, 0.48),
+    0 1.5px 1px rgba(0, 0, 0, 0.55);
+}
+
+.hw-key--stop:hover {
+  background: linear-gradient(180deg, #3e3a37 0%, #2a2826 55%, #1a1918 100%);
+}
+
+.hw-key--stop:active {
+  transform: translateY(1.5px);
+}
+
+.transport-icon {
+  width: 18px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.transport-icon--stop {
+  width: 16px;
+  height: 16px;
+}
+
+.transport-divider {
+  width: 2px;
+  height: 46px;
+  margin: 0 2px;
+  background: linear-gradient(
+    90deg,
+    rgba(66, 52, 36, 0.34) 0%,
+    rgba(66, 52, 36, 0.34) 50%,
+    rgba(255, 250, 240, 0.6) 50%,
+    rgba(255, 250, 240, 0.6) 100%
+  );
+}
+
+/* ---------- PHYSICAL RIBBED ACCENT SLIDE SWITCH ---------- */
+.accent-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.panel-label--accent {
+  font-size: 16px;
+}
+
+.accent-switch-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.accent-state-label {
+  font-size: 16px;
+  font-weight: 800;
+  color: rgba(24, 20, 16, 0.52);
+  cursor: pointer;
+  transition: color 100ms ease;
+}
+
+.accent-state-label.is-active {
+  color: var(--ink-primary);
+}
+
+.hw-slide-switch {
+  width: 56px;
+  height: 28px;
+  padding: 2px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #1b1714 0%, #2c2620 100%);
+  border: 1.5px solid rgba(36, 28, 20, 0.85);
+  box-shadow:
+    inset 0 3px 5px rgba(0, 0, 0, 0.85),
+    0 1.5px 0 rgba(255, 250, 240, 0.65);
+  display: flex;
+  align-items: center;
+}
+
+.hw-slide-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hw-slide-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 100%;
+  border-radius: 4.5px;
+  background: linear-gradient(180deg, #ece0cd 0%, #cfc0a8 55%, #b5a388 100%);
+  border: 1px solid rgba(56, 44, 30, 0.72);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 252, 245, 0.82),
+    0 2px 3px rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5px;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hw-slide-switch.is-on .hw-slide-thumb {
+  transform: translateX(21px);
+}
+
+.hw-slide-grip {
+  width: 1.5px;
+  height: 12px;
+  border-radius: 1px;
+  background: rgba(58, 45, 31, 0.45);
+  box-shadow: 0.8px 0 0 rgba(255, 250, 240, 0.55);
+}
+
+/* ============================================================================
+   TABLET BREAKPOINT (640px - 899px)
+   ============================================================================ */
+@media (max-width: 899px) and (min-width: 640px) {
+  .chassis {
+    padding: 16px 18px 18px;
+    border-radius: 18px;
+    gap: 11px;
   }
 
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
+  .header-brand-row {
+    padding: 0 22px;
   }
-  &::after {
+
+  .control-bay {
+    grid-template-columns: 1.2fr 2px 1.22fr 2px 1.02fr 2px 0.74fr;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .ctrl-divider {
+    height: 94px;
+  }
+
+  .hw-key--nudge {
+    height: 40px;
+  }
+
+  .hw-key--tap {
+    height: 42px;
+    font-size: 22px;
+  }
+
+  .meter-display-btn {
+    height: 40px;
+  }
+
+  .meter-value {
+    font-size: 26px;
+  }
+
+  .pads-bay {
+    grid-template-columns: 44px 1fr 44px;
+    padding: 12px 12px 14px;
+    gap: 12px;
+  }
+
+  .beat-pad {
+    min-height: 78px;
+  }
+
+  .transport-bar {
+    grid-template-columns: 36px 1fr 36px;
+    padding: 4px 14px 2px;
+    gap: 10px;
+  }
+
+  .hw-key--start {
+    min-width: 168px;
+    height: 52px;
+    font-size: 24px;
+  }
+
+  .hw-key--stop {
+    min-width: 138px;
+    height: 52px;
+    font-size: 24px;
+  }
+}
+
+/* ============================================================================
+   MOBILE HANDHELD LAYOUT (< 640px) — Matches Right-Hand Reference Unit!
+   ============================================================================ */
+@media (max-width: 639px) {
+  #root {
+    padding: 8px;
+    justify-content: flex-start;
+  }
+
+  .chassis {
+    width: min(100%, 420px);
+    border-radius: 20px;
+    padding: 14px 14px 32px;
+    gap: 10px;
+  }
+
+  .corner-screw {
+    width: 16px;
+    height: 16px;
+  }
+  .screw-tl { top: 10px; left: 10px; }
+  .screw-tr { top: 10px; right: 10px; }
+  .screw-bl { bottom: 9px; left: 12px; }
+  .screw-br { bottom: 9px; right: 12px; }
+
+  .header-brand-row {
+    align-items: center;
+    padding: 0 20px;
+  }
+
+  .brand-model {
+    font-size: 29px;
+  }
+
+  .brand-subtitle {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+    font-size: 13.5px;
+    line-height: 1.02;
+    text-align: right;
+  }
+
+  .stripe {
+    height: 6.5px;
+  }
+
+  /* Two-row mobile control bay:
+     Row 1: [LED 120 BPM] [4 / 4]
+     Row 2: [Rotary Knob] [- + / TAP] */
+  .control-bay {
+    grid-template-columns: 1.25fr 0.85fr;
+    grid-template-areas:
+      'tempo meter'
+      'knob nudge';
+    padding: 10px;
+    gap: 10px;
+    row-gap: 12px;
+  }
+
+  .ctrl-divider {
+    display: none;
+  }
+
+  .ctrl-tempo {
+    grid-area: tempo;
+    padding: 0;
+    width: 100%;
+  }
+
+  .panel-label--tempo,
+  .panel-label--meter {
+    display: none;
+  }
+
+  .led-bezel {
+    max-width: none;
+    height: 56px;
+    aspect-ratio: auto;
+  }
+
+  .ctrl-meter {
+    grid-area: meter;
+    width: 100%;
+  }
+
+  .meter-rocker {
+    display: none;
+  }
+
+  .meter-mobile-btn {
+    display: inline-flex;
+    width: 100%;
+    height: 56px;
+    border-radius: 10px;
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+
+  .meter-mobile-btn.is-open {
+    box-shadow:
+      inset 0 0 0 2px #ef670c,
+      0 2px 6px rgba(239, 103, 12, 0.35);
+  }
+
+  .meter-popover {
     right: 0;
-    border-right-color: var(--border);
+    width: min(276px, calc(100vw - 48px));
+  }
+
+  .ctrl-knob {
+    grid-area: knob;
+  }
+
+  .tempo-knob {
+    width: min(100%, 152px);
+  }
+
+  .ctrl-nudge-tap {
+    grid-area: nudge;
+    max-width: none;
+    gap: 9px;
+  }
+
+  .nudge-row {
+    gap: 8px;
+  }
+
+  .hw-key--nudge {
+    height: 44px;
+  }
+
+  .hw-key--tap {
+    height: 46px;
+    font-size: 22px;
+  }
+
+  /* Beat pads: full width, no side speaker grilles */
+  .pads-bay {
+    grid-template-columns: 1fr;
+    padding: 10px 8px 12px;
+    gap: 0;
+  }
+
+  .speaker-grille {
+    display: none;
+  }
+
+  .beat-pads-grid {
+    grid-template-columns: repeat(var(--mobile-cols, 4), minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .beat-pad {
+    min-height: 76px;
+    aspect-ratio: 0.94 / 1;
+    border-radius: 10px;
+    padding: 6px 4px;
+  }
+
+  .beat-pad-index {
+    top: 5px;
+    left: 7px;
+    font-size: 16px;
+  }
+
+  .beat-accent-dot {
+    top: 7px;
+    right: 7px;
+    width: 6px;
+    height: 6px;
+  }
+
+  .beat-pad-icon-wrap {
+    width: 84%;
+    margin-top: 10px;
+  }
+
+  .beat-pad-caret {
+    bottom: -8px;
+    border-left-width: 7px;
+    border-right-width: 7px;
+    border-top-width: 7px;
+  }
+
+  /* Edit Beat Tray: 3 columns x 4 rows on mobile */
+  .edit-tray {
+    padding: 10px 10px 12px;
+  }
+
+  .edit-tray-title {
+    font-size: 15px;
+  }
+
+  .edit-tray-subname {
+    display: none;
+  }
+
+  .subdivision-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .sub-btn {
+    height: 50px;
+    padding: 5px 6px;
+  }
+
+  /* Compact single-row mobile footer: [START] [STOP] [ACCENT] */
+  .transport-bar {
+    grid-template-columns: 1fr;
+    padding: 2px 4px 2px;
+    gap: 0;
+  }
+
+  .footer-stripes {
+    display: none;
+  }
+
+  .transport-controls {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .transport-divider {
+    display: none;
+  }
+
+  .hw-key--start,
+  .hw-key--stop {
+    min-width: 0;
+    width: 100%;
+    height: 46px;
+    border-radius: 9px;
+    font-size: 20px;
+    gap: 5px;
+  }
+
+  .transport-icon {
+    width: 13px;
+    height: 14px;
+  }
+
+  .transport-icon--stop {
+    width: 12px;
+    height: 12px;
+  }
+
+  .accent-control {
+    gap: 3px;
+  }
+
+  .panel-label--accent {
+    font-size: 12.5px;
+  }
+
+  .accent-switch-row {
+    gap: 4px;
+  }
+
+  .accent-state-label {
+    font-size: 12px;
+  }
+
+  .hw-slide-switch {
+    width: 44px;
+    height: 23px;
+  }
+
+  .hw-slide-thumb {
+    width: 22px;
+  }
+
+  .hw-slide-switch.is-on .hw-slide-thumb {
+    transform: translateX(15px);
+  }
+
+  .hw-slide-grip {
+    height: 10px;
+  }
+}
+
+/* Very small phones (< 360px) */
+@media (max-width: 359px) {
+  .brand-model {
+    font-size: 24px;
+  }
+
+  .hw-key--start,
+  .hw-key--stop {
+    font-size: 17px;
+  }
+
+  .accent-state-label {
+    font-size: 11px;
   }
 }
