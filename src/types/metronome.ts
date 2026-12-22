@@ -141,3 +141,15 @@ export interface MetronomeConfig {
   subdivisions: SubdivisionId[]
   accentEnabled: boolean
 }
+
+export function getTempoMarking(bpm: number): string {
+  if (bpm < 45) return 'GRAVE'
+  if (bpm < 60) return 'LARGO'
+  if (bpm < 72) return 'ADAGIO'
+  if (bpm < 88) return 'ANDANTE'
+  if (bpm < 108) return 'MODERATO'
+  if (bpm < 132) return 'ALLEGRO'
+  if (bpm < 168) return 'VIVACE'
+  if (bpm < 200) return 'PRESTO'
+  return 'PRESTISSIMO'
+}

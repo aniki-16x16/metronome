@@ -6,17 +6,12 @@ import {
   SUBDIVISION_MAP,
   SUBDIVISION_PATTERNS,
   TIME_SIGNATURES,
+  getTempoMarking,
   type SubdivisionId,
 } from './types/metronome'
-import { SevenSegmentDisplay } from './components/SevenSegmentDisplay'
-import { TempoKnob } from './components/TempoKnob'
 import { RhythmIcon } from './components/RhythmIcon'
-import {
-  CornerScrew,
-  FooterStripes,
-  HeaderStripes,
-  SpeakerGrille,
-} from './components/HardwareParts'
+import { TempoScrubber } from './components/TempoScrubber'
+import { BeatTimelineDots } from './components/BeatTimelineDots'
 import './App.css'
 
 const DEFAULT_METER_INDEX = TIME_SIGNATURES.findIndex((ts) => ts.id === '4/4')
@@ -38,26 +33,38 @@ export function App() {
   const [accentEnabled, setAccentEnabled] = useState<boolean>(true)
   const [isPlaying, setIsPlaying] = useState<boolean>(false)
 
-  // Beat pad highlighting synchronized to Web Audio clock
+  // Live audio-synced visual beat & subdivision state
   const [activeBeat, setActiveBeat] = useState<number>(-1)
-  const [pulseTick, setPulseTick] = useState<number>(0)
+  const [activeSub, setActiveSub] = useState<number>(-1)
   const [activeHasSound, setActiveHasSound] = useState<boolean>(true)
+  const [pulseTick, setPulseTick] = useState<number>(0)
 
-  // Beat subdivision editor state (starts open on beat 03 to showcase rhythm editing)
-  const [editingBeat, setEditingBeat] = useState<number | null>(2)
-  const [meterPickerOpen, setMeterPickerOpen] = useState<boolean>(false)
+  // Selected beat for subdivision editing (always valid index in current meter)
+  const [selectedBeat, setSelectedBeat] = useState<number>(2)
+  const [meterSheetOpen, setMeterSheetOpen] = useState<boolean>(false)
   const [tapFlash, setTapFlash] = useState<boolean>(false)
 
-  const currentMeter = TIME_SIGNATURES[meterIndex] ?? TIME_SIGNATURES[DEFAULT_METER_INDEX]
+  // Inline BPM typing state
+  const [editingBpm, setEditingBpm] = useState<boolean>(false)
+  const [bpmDraft, setBpmDraft] = useState<string>('120')
+  const bpmInputRef = useRef<HTMLInputElement | null>(null)
 
-  // Keep engine instance across renders
+  const currentMeter = TIME_SIGNATURES[meterIndex] ?? TIME_SIGNATURES[DEFAULT_METER_INDEX]
+  const beatMs = Math.round(60000 / bpm)
+  const tempoMarking = getTempoMarking(bpm)
+
   const engineRef = useRef<MetronomeEngine | null>(null)
   const tapTimesRef = useRef<number[]>([])
   const repeatTimerRef = useRef<number | null>(null)
   const repeatIntervalRef = useRef<number | null>(null)
-  const meterPopoverRef = useRef<HTMLDivElement | null>(null)
 
-  // Initialize Web Audio metronome engine once
+  useEffect(() => {
+    if (editingBpm && bpmInputRef.current) {
+      bpmInputRef.current.focus()
+      bpmInputRef.current.select()
+    }
+  }, [editingBpm])
+
   useEffect(() => {
     const engine = new MetronomeEngine(
       {
@@ -67,8 +74,9 @@ export function App() {
         accentEnabled: true,
       },
       {
-        onVisualBeat: (beatIndex, _subIndex, hasSound) => {
+        onVisualBeat: (beatIndex, subIndex, hasSound) => {
           setActiveBeat(beatIndex)
+          setActiveSub(subIndex)
           setActiveHasSound(hasSound)
           setPulseTick((t) => (t + 1) % 100000)
         },
@@ -81,7 +89,6 @@ export function App() {
     }
   }, [])
 
-  // Sync live parameter changes into the audio scheduler seamlessly
   useEffect(() => {
     engineRef.current?.updateConfig({
       bpm,
@@ -90,21 +97,6 @@ export function App() {
       accentEnabled,
     })
   }, [bpm, currentMeter.beats, subdivisions, accentEnabled])
-
-  // Close meter picker on outside click
-  useEffect(() => {
-    if (!meterPickerOpen) return
-    const handlePointerDown = (e: PointerEvent) => {
-      if (
-        meterPopoverRef.current &&
-        !meterPopoverRef.current.contains(e.target as Node)
-      ) {
-        setMeterPickerOpen(false)
-      }
-    }
-    window.addEventListener('pointerdown', handlePointerDown)
-    return () => window.removeEventListener('pointerdown', handlePointerDown)
-  }, [meterPickerOpen])
 
   const clampBpm = useCallback((val: number) => {
     return Math.max(MIN_BPM, Math.min(MAX_BPM, Math.round(val)))
@@ -121,10 +113,7 @@ export function App() {
       }
       return next
     })
-    setEditingBeat((prev) => {
-      if (prev === null) return null
-      return prev >= nextMeter.beats ? nextMeter.beats - 1 : prev
-    })
+    setSelectedBeat((prev) => (prev >= nextMeter.beats ? nextMeter.beats - 1 : prev))
     setActiveBeat((prev) => (prev >= nextMeter.beats ? 0 : prev))
   }, [])
 
@@ -137,6 +126,7 @@ export function App() {
     engineRef.current?.stop()
     setIsPlaying(false)
     setActiveBeat(-1)
+    setActiveSub(-1)
   }, [])
 
   const handleTogglePlay = useCallback(() => {
@@ -147,7 +137,6 @@ export function App() {
     }
   }, [isPlaying, handleStart, handleStop])
 
-  // Tap Tempo with rolling average over last 6 taps (resets after 2s gap)
   const handleTapTempo = useCallback(() => {
     const now = performance.now()
     const history = tapTimesRef.current
@@ -157,7 +146,7 @@ export function App() {
     }
 
     setTapFlash(true)
-    window.setTimeout(() => setTapFlash(false), 110)
+    window.setTimeout(() => setTapFlash(false), 120)
 
     if (history.length > 0 && now - history[history.length - 1] > 2000) {
       tapTimesRef.current = [now]
@@ -170,19 +159,17 @@ export function App() {
     }
 
     if (history.length >= 2) {
-      let sumIntervals = 0
+      let sum = 0
       for (let i = 1; i < history.length; i++) {
-        sumIntervals += history[i] - history[i - 1]
+        sum += history[i] - history[i - 1]
       }
-      const avgMs = sumIntervals / (history.length - 1)
+      const avgMs = sum / (history.length - 1)
       if (avgMs > 180 && avgMs < 2500) {
-        const computedBpm = clampBpm(60000 / avgMs)
-        setBpm(computedBpm)
+        setBpm(clampBpm(60000 / avgMs))
       }
     }
   }, [clampBpm, isPlaying])
 
-  // Press-and-hold auto-repeat for - and + BPM buttons
   const stopHoldRepeat = useCallback(() => {
     if (repeatTimerRef.current !== null) {
       window.clearTimeout(repeatTimerRef.current)
@@ -203,13 +190,12 @@ export function App() {
       repeatTimerRef.current = window.setTimeout(() => {
         repeatIntervalRef.current = window.setInterval(() => {
           setBpm((prev) => clampBpm(prev + delta))
-        }, 65)
-      }, 340)
+        }, 70)
+      }, 320)
     },
     [clampBpm, stopHoldRepeat],
   )
 
-  // Keyboard shortcuts (Space = Start/Stop, Up/Down = BPM, T = Tap, Esc = Close drawers)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null
@@ -221,18 +207,14 @@ export function App() {
         e.preventDefault()
         handleTogglePlay()
       } else if (e.key === 'Escape') {
-        if (meterPickerOpen) {
-          setMeterPickerOpen(false)
-        } else if (editingBeat !== null) {
-          setEditingBeat(null)
-        }
+        if (meterSheetOpen) setMeterSheetOpen(false)
       } else if (e.key === 't' || e.key === 'T') {
         e.preventDefault()
         handleTapTempo()
-      } else if (e.key === '+' || e.key === '=') {
+      } else if (e.key === 'ArrowUp' || e.key === '+' || e.key === '=') {
         e.preventDefault()
         setBpm((p) => clampBpm(p + (e.shiftKey ? 5 : 1)))
-      } else if (e.key === '-' || e.key === '_') {
+      } else if (e.key === 'ArrowDown' || e.key === '-' || e.key === '_') {
         e.preventDefault()
         setBpm((p) => clampBpm(p - (e.shiftKey ? 5 : 1)))
       }
@@ -240,142 +222,243 @@ export function App() {
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [handleTogglePlay, handleTapTempo, clampBpm, meterPickerOpen, editingBeat])
+  }, [handleTogglePlay, handleTapTempo, clampBpm, meterSheetOpen])
+
+  const commitBpmDraft = () => {
+    const parsed = Number.parseInt(bpmDraft, 10)
+    if (!Number.isNaN(parsed)) {
+      setBpm(clampBpm(parsed))
+    }
+    setEditingBpm(false)
+  }
 
   const handleSelectSubdivision = (patternId: SubdivisionId) => {
-    if (editingBeat === null) return
     setSubdivisions((prev) => {
       const next = [...prev]
-      next[editingBeat] = patternId
+      next[selectedBeat] = patternId
       return next
     })
   }
 
-  const handleApplySubdivisionToAll = () => {
-    if (editingBeat === null) return
-    const currentSub = subdivisions[editingBeat] ?? 'quarter'
+  const handleApplyToAll = () => {
+    const currentSub = subdivisions[selectedBeat] ?? 'quarter'
     setSubdivisions(Array.from({ length: currentMeter.beats }, () => currentSub))
   }
 
-  const handleBeatPadClick = (index: number) => {
-    setEditingBeat((prev) => (prev === index ? null : index))
-  }
+  const selectedPatternId: SubdivisionId = subdivisions[selectedBeat] ?? 'quarter'
+  const selectedPattern = SUBDIVISION_MAP[selectedPatternId] ?? SUBDIVISION_MAP.quarter
 
-  // Responsive column count for beat pads based on meter beats
-  const desktopPadCols =
+  const desktopBeatCols =
     currentMeter.beats <= 4
       ? currentMeter.beats
       : currentMeter.beats <= 6
-        ? currentMeter.beats
-        : currentMeter.beats <= 8
-          ? 4
-          : 6
+        ? 3
+        : 4
 
-  const mobilePadCols =
+  const mobileBeatCols =
     currentMeter.beats <= 4
       ? currentMeter.beats
-      : currentMeter.beats === 5
-        ? 5
-        : currentMeter.beats === 6
-          ? 3
-          : 4
-
-  const editingPatternId: SubdivisionId | null =
-    editingBeat !== null ? (subdivisions[editingBeat] ?? 'quarter') : null
+      : currentMeter.beats === 6
+        ? 3
+        : 4
 
   return (
-    <main className="stage">
-      <section
-        className={`chassis ${editingBeat !== null ? 'chassis--expanded' : 'chassis--compact'}`}
-        aria-label="PULSE M-01 Rhythm Metronome"
-      >
-        {/* Subtle procedural hardware surface grain overlay */}
-        <div className="chassis-grain" aria-hidden="true" />
+    <main className="poster">
+      {/* MASTHEAD EDITORIAL BAR */}
+      <header className="masthead">
+        <div className="masthead-brand">
+          <span className="brand-mark" aria-hidden="true" />
+          <h1 className="brand-title">PULSE / 01</h1>
+          <span className="brand-tag">RHYTHM METRONOME</span>
+        </div>
 
-        {/* 4 Corner Phillips-head Screws */}
-        <CornerScrew className="screw-tl" />
-        <CornerScrew className="screw-tr" />
-        <CornerScrew className="screw-bl" />
-        <CornerScrew className="screw-br" />
+        <div className="masthead-meta">
+          <span className="meta-chip">{tempoMarking}</span>
+          <span className="meta-chip meta-chip--mono">{beatMs} MS</span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={accentEnabled}
+            className={`accent-block ${accentEnabled ? 'is-on' : 'is-off'}`}
+            onClick={() => setAccentEnabled((v) => !v)}
+          >
+            <span className="accent-block-dot" aria-hidden="true" />
+            <span>ACCENT {accentEnabled ? 'ON' : 'OFF'}</span>
+          </button>
+        </div>
+      </header>
 
-        {/* HEADER BRANDING */}
-        <header className="chassis-header">
-          <div className="header-brand-row">
-            <h1 className="brand-model">PULSE / M-01</h1>
-            <div className="brand-subtitle">
-              <span>RHYTHM</span>
-              <span>METRONOME</span>
+      {/* MAIN ASYMMETRIC SWISS GRID */}
+      <div className="poster-grid">
+        {/* LEFT COLUMN: TEMPO MONUMENT + METER + TRANSPORT */}
+        <section className="col-left" aria-label="Tempo, Meter, and Transport Controls">
+          {/* 01 / TEMPO MONUMENT */}
+          <div
+            className="cell cell-tempo"
+            onWheel={(e) => {
+              if (editingBpm) return
+              e.preventDefault()
+              const step = e.shiftKey ? 5 : 1
+              setBpm((p) => clampBpm(p + (e.deltaY < 0 ? step : -step)))
+            }}
+          >
+            <div className="cell-kicker">
+              <span>01 / TEMPO</span>
+              <span className="kicker-right kicker-hint">RANGE 30–240 · CLICK VALUE</span>
             </div>
-          </div>
-          <HeaderStripes />
-        </header>
 
-        {/* TOP CONTROL BAY */}
-        <div className="controls-shell">
-          {/* Desktop/Tablet unified bay & Mobile dual-row bays handled cleanly via CSS Grid */}
-          <div className="panel-bay control-bay">
-            {/* TEMPO LED DISPLAY */}
-            <div className="ctrl-group ctrl-tempo">
-              <span className="panel-label panel-label--tempo">TEMPO</span>
-              <SevenSegmentDisplay bpm={bpm} onBpmChange={setBpm} />
-            </div>
+            <div className="tempo-hero-row">
+              <div
+                className="bpm-figure-wrap"
+                onClick={() => {
+                  if (!editingBpm) {
+                    setBpmDraft(String(bpm))
+                    setEditingBpm(true)
+                  }
+                }}
+                title="Click to type BPM or scroll to adjust"
+              >
+                {editingBpm ? (
+                  <input
+                    ref={bpmInputRef}
+                    type="number"
+                    inputMode="numeric"
+                    min={MIN_BPM}
+                    max={MAX_BPM}
+                    value={bpmDraft}
+                    onChange={(e) => setBpmDraft(e.target.value)}
+                    onBlur={commitBpmDraft}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') commitBpmDraft()
+                      if (e.key === 'Escape') setEditingBpm(false)
+                    }}
+                    className="bpm-input"
+                    aria-label="Enter BPM"
+                  />
+                ) : (
+                  <span className="bpm-figure">{bpm}</span>
+                )}
+                <div className="bpm-unit-col">
+                  <span
+                    key={isPlaying ? `led-${pulseTick}` : 'idle'}
+                    className={`bpm-pulse-square ${isPlaying && activeHasSound ? 'is-flashing' : ''}`}
+                    aria-hidden="true"
+                  />
+                  <span className="bpm-unit">BPM</span>
+                </div>
+              </div>
 
-            <div className="ctrl-divider ctrl-divider--1" aria-hidden="true" />
-
-            {/* ROTARY TEMPO KNOB */}
-            <div className="ctrl-group ctrl-knob">
-              <TempoKnob bpm={bpm} onBpmChange={setBpm} />
-            </div>
-
-            <div className="ctrl-divider ctrl-divider--2" aria-hidden="true" />
-
-            {/* - / + AND TAP BUTTONS */}
-            <div className="ctrl-group ctrl-nudge-tap">
-              <div className="nudge-row">
+              {/* Mobile-only compact Meter + Tap stack right beside BPM */}
+              <div className="mobile-quick-stack">
                 <button
                   type="button"
-                  className="hw-key hw-key--beige hw-key--nudge"
-                  aria-label="Decrease tempo"
-                  onPointerDown={(e) => {
-                    e.preventDefault()
-                    startHoldRepeat(-1)
-                  }}
-                  onPointerUp={stopHoldRepeat}
-                  onPointerLeave={stopHoldRepeat}
-                  onPointerCancel={stopHoldRepeat}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      setBpm((p) => clampBpm(p - 1))
-                    }
-                  }}
+                  className={`mobile-meter-btn ${meterSheetOpen ? 'is-open' : ''}`}
+                  onClick={() => setMeterSheetOpen((o) => !o)}
+                  aria-expanded={meterSheetOpen}
                 >
-                  <span className="nudge-symbol">−</span>
+                  <span className="mobile-btn-kicker">METER</span>
+                  <span className="mobile-meter-val">{currentMeter.label}</span>
                 </button>
                 <button
                   type="button"
-                  className="hw-key hw-key--beige hw-key--nudge"
-                  aria-label="Increase tempo"
+                  className={`mobile-tap-btn ${tapFlash ? 'is-flashing' : ''}`}
                   onPointerDown={(e) => {
                     e.preventDefault()
-                    startHoldRepeat(1)
-                  }}
-                  onPointerUp={stopHoldRepeat}
-                  onPointerLeave={stopHoldRepeat}
-                  onPointerCancel={stopHoldRepeat}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      setBpm((p) => clampBpm(p + 1))
-                    }
+                    handleTapTempo()
                   }}
                 >
-                  <span className="nudge-symbol">+</span>
+                  TAP
                 </button>
               </div>
+            </div>
+
+            <TempoScrubber bpm={bpm} onBpmChange={setBpm} />
+
+            {/* Precision Nudge & Tap Strip */}
+            <div className="tempo-actions">
               <button
                 type="button"
-                className={`hw-key hw-key--beige hw-key--tap ${tapFlash ? 'is-flashing' : ''}`}
+                className="tempo-action-btn"
+                aria-label="Decrease BPM by 5"
+                onPointerDown={(e) => {
+                  e.preventDefault()
+                  startHoldRepeat(-5)
+                }}
+                onPointerUp={stopHoldRepeat}
+                onPointerLeave={stopHoldRepeat}
+                onPointerCancel={stopHoldRepeat}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    setBpm((p) => clampBpm(p - 5))
+                  }
+                }}
+              >
+                −5
+              </button>
+              <button
+                type="button"
+                className="tempo-action-btn"
+                aria-label="Decrease BPM by 1"
+                onPointerDown={(e) => {
+                  e.preventDefault()
+                  startHoldRepeat(-1)
+                }}
+                onPointerUp={stopHoldRepeat}
+                onPointerLeave={stopHoldRepeat}
+                onPointerCancel={stopHoldRepeat}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    setBpm((p) => clampBpm(p - 1))
+                  }
+                }}
+              >
+                −1
+              </button>
+              <button
+                type="button"
+                className="tempo-action-btn"
+                aria-label="Increase BPM by 1"
+                onPointerDown={(e) => {
+                  e.preventDefault()
+                  startHoldRepeat(1)
+                }}
+                onPointerUp={stopHoldRepeat}
+                onPointerLeave={stopHoldRepeat}
+                onPointerCancel={stopHoldRepeat}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    setBpm((p) => clampBpm(p + 1))
+                  }
+                }}
+              >
+                +1
+              </button>
+              <button
+                type="button"
+                className="tempo-action-btn"
+                aria-label="Increase BPM by 5"
+                onPointerDown={(e) => {
+                  e.preventDefault()
+                  startHoldRepeat(5)
+                }}
+                onPointerUp={stopHoldRepeat}
+                onPointerLeave={stopHoldRepeat}
+                onPointerCancel={stopHoldRepeat}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    setBpm((p) => clampBpm(p + 5))
+                  }
+                }}
+              >
+                +5
+              </button>
+              <button
+                type="button"
+                className={`tempo-action-btn tempo-action-btn--tap ${tapFlash ? 'is-flashing' : ''}`}
                 onPointerDown={(e) => {
                   e.preventDefault()
                   handleTapTempo()
@@ -390,289 +473,243 @@ export function App() {
                 TAP
               </button>
             </div>
-
-            <div className="ctrl-divider ctrl-divider--3" aria-hidden="true" />
-
-            {/* METER SELECTOR (Desktop Vertical Rocker + Mobile Compact Keycap + Popover) */}
-            <div className="ctrl-group ctrl-meter" ref={meterPopoverRef}>
-              <span className="panel-label panel-label--meter">METER</span>
-
-              {/* Desktop / Tablet vertical stacked rocker */}
-              <div className="meter-rocker">
-                <button
-                  type="button"
-                  className="hw-key hw-key--beige meter-step-btn meter-step-btn--up"
-                  aria-label="Next time signature"
-                  onClick={() => applyMeterIndex(meterIndex + 1)}
-                >
-                  <svg viewBox="0 0 16 10" className="meter-arrow-svg" aria-hidden="true">
-                    <polygon points="8,1 15,9 1,9" fill="currentColor" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  className="meter-display-btn"
-                  aria-expanded={meterPickerOpen}
-                  aria-label={`Time signature ${currentMeter.label}, click to choose`}
-                  onClick={() => setMeterPickerOpen((o) => !o)}
-                >
-                  <span className="meter-value">{currentMeter.label}</span>
-                </button>
-                <button
-                  type="button"
-                  className="hw-key hw-key--beige meter-step-btn meter-step-btn--down"
-                  aria-label="Previous time signature"
-                  onClick={() => applyMeterIndex(meterIndex - 1)}
-                >
-                  <svg viewBox="0 0 16 10" className="meter-arrow-svg" aria-hidden="true">
-                    <polygon points="1,1 15,1 8,9" fill="currentColor" />
-                  </svg>
-                </button>
-              </div>
-
-              {/* Mobile compact 4 / 4 button (matches reference mobile layout) */}
-              <button
-                type="button"
-                className={`hw-key hw-key--beige meter-mobile-btn ${meterPickerOpen ? 'is-open' : ''}`}
-                aria-expanded={meterPickerOpen}
-                aria-label={`Time signature ${currentMeter.label}, tap to change`}
-                onClick={() => setMeterPickerOpen((o) => !o)}
-              >
-                {currentMeter.beats} / {currentMeter.noteValue}
-              </button>
-
-              {/* Hardware-styled Meter Quick Selector Popover */}
-              {meterPickerOpen && (
-                <div className="meter-popover" role="dialog" aria-label="Select time signature">
-                  <div className="meter-popover-header">
-                    <span>TIME SIGNATURE</span>
-                    <button
-                      type="button"
-                      className="tray-close-btn"
-                      aria-label="Close time signature selector"
-                      onClick={() => setMeterPickerOpen(false)}
-                    >
-                      ×
-                    </button>
-                  </div>
-                  <div className="meter-popover-grid">
-                    {TIME_SIGNATURES.map((ts, idx) => (
-                      <button
-                        key={ts.id}
-                        type="button"
-                        className={`hw-key hw-key--beige meter-option-btn ${
-                          idx === meterIndex ? 'hw-key--orange-selected' : ''
-                        }`}
-                        onClick={() => {
-                          applyMeterIndex(idx)
-                          setMeterPickerOpen(false)
-                        }}
-                      >
-                        {ts.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
           </div>
-        </div>
 
-        {/* MIDDLE BEAT PAD BAY */}
-        <div className="panel-bay pads-bay">
-          <SpeakerGrille side="left" />
-
-          <div
-            className={`beat-pads-grid ${currentMeter.beats > 4 ? 'beat-pads-grid--dense' : ''}`}
-            style={
-              {
-                '--desktop-cols': desktopPadCols,
-                '--mobile-cols': mobilePadCols,
-              } as React.CSSProperties
-            }
-          >
-            {Array.from({ length: currentMeter.beats }, (_, idx) => {
-              const subId = subdivisions[idx] ?? 'quarter'
-              const isActive = isPlaying && activeBeat === idx
-              const isEditing = editingBeat === idx
-
-              return (
-                <div
-                  key={idx}
-                  className={`beat-pad-wrap ${isEditing ? 'is-editing' : ''}`}
-                >
+          {/* BOTTOM LEFT: 02 / METER + BOLD TRANSPORT BLOCK */}
+          <div className="left-bottom-row">
+            <div className="cell cell-meter">
+              <div className="cell-kicker">
+                <span>02 / METER</span>
+                <div className="meter-steppers">
                   <button
                     type="button"
+                    className="meter-arrow-btn"
+                    aria-label="Previous time signature"
+                    onClick={() => applyMeterIndex(meterIndex - 1)}
+                  >
+                    −
+                  </button>
+                  <button
+                    type="button"
+                    className="meter-arrow-btn"
+                    aria-label="Next time signature"
+                    onClick={() => applyMeterIndex(meterIndex + 1)}
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className={`meter-hero-btn ${meterSheetOpen ? 'is-open' : ''}`}
+                aria-expanded={meterSheetOpen}
+                aria-label={`Time signature ${currentMeter.label}, click to choose`}
+                onClick={() => setMeterSheetOpen((o) => !o)}
+              >
+                <span className="meter-hero-value">{currentMeter.label}</span>
+                <span className="meter-hero-hint">
+                  {meterSheetOpen ? 'CLOSE' : 'SELECT ↗'}
+                </span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className={`transport-hero-btn ${isPlaying ? 'is-playing' : 'is-stopped'}`}
+              onClick={handleTogglePlay}
+              aria-pressed={isPlaying}
+            >
+              <span className="transport-kicker">
+                {isPlaying ? 'RUNNING · SPACE' : 'READY · SPACE'}
+              </span>
+              <span className="transport-main">
+                {isPlaying ? (
+                  <>
+                    <svg viewBox="0 0 24 24" className="transport-glyph" aria-hidden="true">
+                      <rect x="3" y="3" width="18" height="18" fill="currentColor" />
+                    </svg>
+                    <span>STOP</span>
+                  </>
+                ) : (
+                  <>
+                    <svg viewBox="0 0 24 24" className="transport-glyph" aria-hidden="true">
+                      <polygon points="4,2 22,12 4,22" fill="currentColor" />
+                    </svg>
+                    <span>START</span>
+                  </>
+                )}
+              </span>
+            </button>
+          </div>
+
+          {/* SWISS CATALOG METER PICKER OVERLAY */}
+          {meterSheetOpen && (
+            <div className="meter-sheet" role="dialog" aria-label="Select time signature">
+              <div className="meter-sheet-header">
+                <span>02 / TIME SIGNATURE CATALOG</span>
+                <button
+                  type="button"
+                  className="meter-sheet-close"
+                  onClick={() => setMeterSheetOpen(false)}
+                >
+                  ESC ×
+                </button>
+              </div>
+              <div className="meter-sheet-grid">
+                {TIME_SIGNATURES.map((ts, idx) => (
+                  <button
+                    key={ts.id}
+                    type="button"
+                    className={`meter-sheet-item ${idx === meterIndex ? 'is-selected' : ''}`}
+                    onClick={() => {
+                      applyMeterIndex(idx)
+                      setMeterSheetOpen(false)
+                    }}
+                  >
+                    <span className="meter-sheet-label">{ts.label}</span>
+                    <span className="meter-sheet-beats">{ts.beats}B</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* RIGHT COLUMN: BEAT SEQUENCE MATRIX + SUBDIVISION PALETTE */}
+        <section className="col-right" aria-label="Beat Sequence and Subdivisions">
+          {/* 03 / BEAT SEQUENCE */}
+          <div className="cell cell-beats">
+            <div className="cell-kicker cell-kicker--padded">
+              <span>03 / BEAT SEQUENCE</span>
+              <span className="kicker-right kicker-mono">
+                {isPlaying && activeBeat >= 0 ? padTwo(activeBeat + 1) : '--'} /{' '}
+                {padTwo(currentMeter.beats)}
+              </span>
+            </div>
+
+            <div
+              className={`beats-grid ${currentMeter.beats > 4 ? 'beats-grid--dense' : ''}`}
+              style={
+                {
+                  '--desktop-beat-cols': desktopBeatCols,
+                  '--mobile-beat-cols': mobileBeatCols,
+                } as React.CSSProperties
+              }
+            >
+              {Array.from({ length: currentMeter.beats }, (_, idx) => {
+                const subId = subdivisions[idx] ?? 'quarter'
+                const isActive = isPlaying && activeBeat === idx
+                const isSelected = selectedBeat === idx
+                const isAccentBeat = idx === 0 && accentEnabled
+
+                return (
+                  <button
+                    key={idx}
+                    type="button"
                     className={[
-                      'hw-key',
-                      'beat-pad',
-                      isActive
-                        ? activeHasSound
-                          ? 'beat-pad--active'
-                          : 'beat-pad--active-muted'
-                        : 'hw-key--beige',
-                      isEditing ? 'beat-pad--editing' : '',
+                      'beat-tile',
+                      isSelected ? 'is-selected' : '',
+                      isActive ? (activeHasSound ? 'is-playing' : 'is-playing-rest') : '',
+                      isAccentBeat ? 'is-accent' : '',
                     ]
                       .filter(Boolean)
                       .join(' ')}
-                    aria-pressed={isEditing}
-                    aria-label={`Beat ${padTwo(idx + 1)}, ${SUBDIVISION_MAP[subId].name}. Click to edit subdivision.`}
-                    onClick={() => handleBeatPadClick(idx)}
-                  >
-                    <span className="beat-pad-index">{padTwo(idx + 1)}</span>
-                    {idx === 0 && accentEnabled && (
-                      <span
-                        className={`beat-accent-dot ${isActive ? 'is-lit' : ''}`}
-                        title="Beat 1 Accent Active"
-                      />
-                    )}
-                    <div
-                      key={isActive ? `pulse-${pulseTick}` : 'idle'}
-                      className={`beat-pad-icon-wrap ${isActive && activeHasSound ? 'is-pulsing' : ''}`}
-                    >
-                      <RhythmIcon type={subId} className="beat-pad-icon" />
-                    </div>
-                  </button>
-
-                  {isEditing && <span className="beat-pad-caret" aria-hidden="true" />}
-                </div>
-              )
-            })}
-          </div>
-
-          <SpeakerGrille side="right" />
-        </div>
-
-        {/* EXPANDABLE EDIT BEAT SUBDIVISION DRAWER */}
-        {editingBeat !== null && (
-          <div
-            className="edit-tray"
-            role="region"
-            aria-label={`Edit beat ${padTwo(editingBeat + 1)} subdivision`}
-          >
-            <div className="edit-tray-header">
-              <div className="edit-tray-title-group">
-                <span className="edit-tray-title">EDIT BEAT {padTwo(editingBeat + 1)}</span>
-                {editingPatternId && (
-                  <span className="edit-tray-subname">
-                    · {SUBDIVISION_MAP[editingPatternId].name.toUpperCase()}
-                  </span>
-                )}
-              </div>
-              <div className="edit-tray-actions">
-                <button
-                  type="button"
-                  className="tray-apply-all-btn"
-                  title="Apply this rhythm pattern to all beats"
-                  onClick={handleApplySubdivisionToAll}
-                >
-                  ALL BEATS
-                </button>
-                <button
-                  type="button"
-                  className="tray-close-btn"
-                  aria-label="Close beat editor"
-                  onClick={() => setEditingBeat(null)}
-                >
-                  ×
-                </button>
-              </div>
-            </div>
-
-            <div className="subdivision-grid">
-              {SUBDIVISION_PATTERNS.map((pattern) => {
-                const isSelected = editingPatternId === pattern.id
-                return (
-                  <button
-                    key={pattern.id}
-                    type="button"
-                    className={[
-                      'hw-key',
-                      'sub-btn',
-                      isSelected ? 'hw-key--orange-selected' : 'hw-key--beige',
-                    ].join(' ')}
-                    title={`${pattern.name} (${pattern.shortLabel})`}
-                    aria-label={pattern.name}
                     aria-pressed={isSelected}
-                    onClick={() => handleSelectSubdivision(pattern.id)}
+                    aria-label={`Beat ${padTwo(idx + 1)}, ${SUBDIVISION_MAP[subId].name}`}
+                    onClick={() => setSelectedBeat(idx)}
                   >
-                    <RhythmIcon type={pattern.id} className="sub-btn-icon" />
+                    <div className="beat-tile-top">
+                      <span className="beat-tile-num">{padTwo(idx + 1)}</span>
+                      <div className="beat-tile-badges">
+                        {isAccentBeat && <span className="beat-badge beat-badge--acc">ACC</span>}
+                        {isSelected && <span className="beat-badge beat-badge--edit">EDIT</span>}
+                      </div>
+                    </div>
+
+                    <div className="beat-tile-icon-wrap">
+                      <RhythmIcon type={subId} className="beat-tile-icon" />
+                    </div>
+
+                    <BeatTimelineDots
+                      subdivisionId={subId}
+                      isActiveBeat={isActive}
+                      activeSubIndex={activeSub}
+                    />
                   </button>
                 )
               })}
             </div>
           </div>
-        )}
 
-        {/* BOTTOM TRANSPORT & ACCENT BAR */}
-        <footer className="transport-bar">
-          <FooterStripes side="left" />
-
-          <div className="transport-controls">
-            <button
-              type="button"
-              className={`hw-key hw-key--start ${isPlaying ? 'is-running' : ''}`}
-              onClick={handleStart}
-              aria-pressed={isPlaying}
-            >
-              <svg viewBox="0 0 18 20" className="transport-icon" aria-hidden="true">
-                <polygon points="2,1 17,10 2,19" fill="currentColor" />
-              </svg>
-              <span>START</span>
-            </button>
-
-            <button
-              type="button"
-              className={`hw-key hw-key--stop ${!isPlaying ? 'is-idle' : ''}`}
-              onClick={handleStop}
-            >
-              <svg viewBox="0 0 18 18" className="transport-icon transport-icon--stop" aria-hidden="true">
-                <rect x="2" y="2" width="14" height="14" rx="2.5" fill="currentColor" />
-              </svg>
-              <span>STOP</span>
-            </button>
-
-            <div className="transport-divider" aria-hidden="true" />
-
-            <div className="accent-control">
-              <span className="panel-label panel-label--accent">ACCENT</span>
-              <div className="accent-switch-row">
-                <span
-                  className={`accent-state-label ${!accentEnabled ? 'is-active' : ''}`}
-                  onClick={() => setAccentEnabled(false)}
-                >
-                  OFF
-                </span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={accentEnabled}
-                  aria-label="Accent first beat"
-                  className={`hw-slide-switch ${accentEnabled ? 'is-on' : 'is-off'}`}
-                  onClick={() => setAccentEnabled((v) => !v)}
-                >
-                  <span className="hw-slide-track">
-                    <span className="hw-slide-thumb">
-                      <span className="hw-slide-grip" />
-                      <span className="hw-slide-grip" />
-                      <span className="hw-slide-grip" />
-                      <span className="hw-slide-grip" />
-                    </span>
-                  </span>
-                </button>
-                <span
-                  className={`accent-state-label ${accentEnabled ? 'is-active' : ''}`}
-                  onClick={() => setAccentEnabled(true)}
-                >
-                  ON
+          {/* 04 / SUBDIVISION PALETTE */}
+          <div className="cell cell-subdivisions">
+            <div className="sub-header">
+              <div className="sub-header-left">
+                <span className="sub-kicker">04 / SUBDIVISION</span>
+                <span className="sub-active-pill">
+                  BEAT {padTwo(selectedBeat + 1)}
+                  <span className="sub-active-detail"> · {selectedPattern.name.toUpperCase()}</span>
                 </span>
               </div>
+              <button
+                type="button"
+                className="sub-apply-all-btn"
+                onClick={handleApplyToAll}
+                title="Apply current subdivision to all beats"
+              >
+                APPLY ALL
+              </button>
+            </div>
+
+            <div className="sub-grid">
+              {SUBDIVISION_PATTERNS.map((pattern) => {
+                const isSelected = selectedPatternId === pattern.id
+                return (
+                  <button
+                    key={pattern.id}
+                    type="button"
+                    className={`sub-tile ${isSelected ? 'is-selected' : ''}`}
+                    aria-label={pattern.name}
+                    aria-pressed={isSelected}
+                    title={pattern.name}
+                    onClick={() => handleSelectSubdivision(pattern.id)}
+                  >
+                    <RhythmIcon type={pattern.id} className="sub-tile-icon" />
+                    <span className="sub-tile-label">{pattern.shortLabel}</span>
+                  </button>
+                )
+              })}
             </div>
           </div>
+        </section>
+      </div>
 
-          <FooterStripes side="right" />
-        </footer>
-      </section>
+      {/* MOBILE STICKY BOTTOM TRANSPORT BAR */}
+      <footer className="mobile-transport-bar">
+        <button
+          type="button"
+          className={`mobile-transport-btn ${isPlaying ? 'is-playing' : 'is-stopped'}`}
+          onClick={handleTogglePlay}
+          aria-pressed={isPlaying}
+        >
+          {isPlaying ? (
+            <>
+              <svg viewBox="0 0 24 24" className="mobile-transport-glyph" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" fill="currentColor" />
+              </svg>
+              <span>STOP METRONOME</span>
+            </>
+          ) : (
+            <>
+              <svg viewBox="0 0 24 24" className="mobile-transport-glyph" aria-hidden="true">
+                <polygon points="4,2 22,12 4,22" fill="currentColor" />
+              </svg>
+              <span>START METRONOME</span>
+            </>
+          )}
+        </button>
+      </footer>
     </main>
   )
 }

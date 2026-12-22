@@ -1,1393 +1,1281 @@
 /* ============================================================================
-   PULSE / M-01 — Tactile Vintage Hardware Metronome Stylesheet
-   Responsive across Desktop (>= 900px), Tablet (640-899px), Mobile (< 640px)
+   PULSE / 01 — Swiss International Typographic Style Poster Metronome
+   Bold flat color blocking · Architectural hairline grid · Monumental type
+   Responsive across PC (>= 960px), Tablet (640-959px), Mobile (< 640px)
    ============================================================================ */
 
-.stage {
+.poster {
+  position: relative;
   width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-/* ---------- MAIN CHASSIS ---------- */
-.chassis {
-  position: relative;
-  width: min(100%, 920px);
-  border-radius: 22px;
-  padding: 20px 26px 22px;
-  background: linear-gradient(
-    168deg,
-    var(--chassis-top) 0%,
-    var(--chassis-mid) 48%,
-    var(--chassis-bot) 100%
-  );
-  border: 1.5px solid rgba(90, 72, 52, 0.55);
-  box-shadow:
-    inset 0 2px 1px var(--chassis-edge-light),
-    inset 0 -3px 5px rgba(72, 56, 38, 0.32),
-    inset 2px 0 3px rgba(255, 250, 240, 0.35),
-    inset -2px 0 4px rgba(64, 49, 32, 0.25),
-    0 24px 56px rgba(0, 0, 0, 0.62),
-    0 8px 18px rgba(0, 0, 0, 0.42);
+  min-height: 100dvh;
+  background-color: var(--paper);
+  color: var(--ink);
   display: flex;
   flex-direction: column;
-  gap: 13px;
-  overflow: visible;
+  border: var(--line) solid var(--ink);
 }
 
-/* Micro-grain powder-coated aluminum/ABS texture */
-.chassis-grain {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0.085;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 160px 160px;
-}
-
-/* ---------- CORNER PHILLIPS SCREWS ---------- */
-.corner-screw {
-  position: absolute;
-  width: 20px;
-  height: 20px;
-  z-index: 3;
-  pointer-events: none;
-  filter: drop-shadow(0 1px 0 rgba(255, 250, 240, 0.5));
-}
-.screw-tl { top: 14px; left: 14px; }
-.screw-tr { top: 14px; right: 14px; }
-.screw-bl { bottom: 13px; left: 14px; }
-.screw-br { bottom: 13px; right: 14px; }
-
-/* ---------- HEADER & RETRO STRIPES ---------- */
-.chassis-header {
-  position: relative;
-  z-index: 2;
+/* ---------- MASTHEAD EDITORIAL BAR ---------- */
+.masthead {
+  flex-shrink: 0;
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.header-brand-row {
-  display: flex;
-  align-items: baseline;
+  align-items: stretch;
   justify-content: space-between;
-  padding: 0 26px;
+  border-bottom: var(--line) solid var(--ink);
+  min-height: 52px;
+  background-color: var(--paper);
 }
 
-.brand-model {
+.masthead-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 20px;
+}
+
+/* Bold Swiss vermilion geometric square anchor */
+.brand-mark {
+  width: 16px;
+  height: 16px;
+  background-color: var(--vermilion);
+  flex-shrink: 0;
+}
+
+.brand-title {
   margin: 0;
-  font-size: clamp(28px, 4.1vw, 43px);
-  font-weight: 800;
-  font-style: italic;
-  letter-spacing: 0.02em;
-  line-height: 0.98;
-  color: var(--ink-primary);
-  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.55);
-}
-
-.brand-subtitle {
-  display: flex;
-  gap: 0.28em;
-  font-size: clamp(16px, 2.2vw, 25px);
-  font-weight: 700;
-  letter-spacing: 0.03em;
+  font-size: clamp(19px, 1.8vw, 24px);
+  font-weight: 900;
+  letter-spacing: -0.03em;
   line-height: 1;
-  color: var(--ink-primary);
-  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.5);
 }
 
-.header-stripes {
+.brand-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+  padding-left: 14px;
+  border-left: var(--line) solid var(--ink);
+}
+
+.masthead-meta {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 0 2px;
+  align-items: stretch;
 }
 
-.stripe {
+.meta-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 18px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  border-left: var(--line) solid var(--ink);
+}
+
+.meta-chip--mono {
+  color: var(--ink-muted);
+}
+
+.accent-block {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 22px;
+  border-left: var(--line) solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  transition: background-color 90ms ease, color 90ms ease;
+}
+
+.accent-block.is-on {
+  background-color: var(--cadmium);
+  color: var(--ink);
+}
+
+.accent-block.is-on:hover {
+  background-color: var(--cadmium-dark);
+}
+
+.accent-block.is-off {
+  background-color: var(--paper);
+  color: var(--ink-muted);
+}
+
+.accent-block.is-off:hover {
+  background-color: var(--paper-alt);
+  color: var(--ink);
+}
+
+.accent-block-dot {
+  width: 9px;
   height: 9px;
-  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
-  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.2), 0 1px 0 rgba(255, 250, 240, 0.35);
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  background-color: transparent;
 }
 
-.stripe--terracotta {
-  background: linear-gradient(180deg, #cf4815 0%, var(--stripe-terracotta) 100%);
+.accent-block.is-on .accent-block-dot {
+  background-color: var(--ink);
 }
 
-.stripe--ochre {
-  background: linear-gradient(180deg, #c6881f 0%, var(--stripe-ochre) 100%);
-}
-
-/* ---------- RECESSED HARDWARE PANEL BAYS ---------- */
-.panel-bay {
-  position: relative;
-  z-index: 2;
-  border-radius: 13px;
-  border: 1.25px solid rgba(82, 65, 46, 0.42);
-  background: linear-gradient(180deg, rgba(164, 144, 118, 0.14) 0%, rgba(255, 250, 240, 0.06) 100%);
-  box-shadow:
-    inset 0 1.5px 2px rgba(64, 49, 32, 0.18),
-    0 1.5px 0 rgba(255, 250, 240, 0.65);
-}
-
-.panel-label {
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--ink-primary);
-  text-transform: uppercase;
-  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.55);
-  line-height: 1;
-}
-
-/* ---------- TOP CONTROL BAY (DESKTOP / TABLET) ---------- */
-.control-bay {
+/* ---------- MAIN ASYMMETRIC SWISS GRID (PC) ---------- */
+.poster-grid {
+  flex: 1 1 auto;
   display: grid;
-  grid-template-columns: 1.28fr 2px 1.28fr 2px 1.08fr 2px 0.72fr;
-  align-items: center;
-  padding: 12px 18px;
-  gap: 10px;
+  grid-template-columns: 44% 56%;
+  min-height: 0;
 }
 
-.ctrl-group {
+.col-left {
+  position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  border-right: var(--line) solid var(--ink);
   min-width: 0;
 }
 
-.ctrl-divider {
-  width: 2px;
-  height: 112px;
-  background: linear-gradient(
-    90deg,
-    rgba(66, 52, 36, 0.34) 0%,
-    rgba(66, 52, 36, 0.34) 50%,
-    rgba(255, 250, 240, 0.6) 50%,
-    rgba(255, 250, 240, 0.6) 100%
-  );
-  border-radius: 1px;
+.col-right {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
-/* ---------- 7-SEGMENT LED TEMPO DISPLAY ---------- */
-.ctrl-tempo {
-  gap: 8px;
-  padding: 0 4px;
+.cell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
-.led-bezel {
-  position: relative;
-  width: 100%;
-  max-width: 215px;
-  aspect-ratio: 2.38 / 1;
-  border-radius: 10px;
-  background: linear-gradient(180deg, #0d0b0a 0%, #171311 58%, #100d0c 100%);
-  border: 2px solid #2b241d;
-  box-shadow:
-    inset 0 4px 10px rgba(0, 0, 0, 0.92),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
-    0 2px 0 rgba(255, 250, 240, 0.68),
-    0 -1px 0 rgba(48, 36, 24, 0.45);
-  overflow: hidden;
+.cell-kicker {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+
+.cell-kicker--padded {
+  padding: 12px 20px;
+  border-bottom: var(--line) solid var(--ink);
+  background-color: var(--paper);
+}
+
+.kicker-right {
+  color: var(--ink-muted);
+}
+
+.kicker-mono {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* ---------- 01 / TEMPO MONUMENT ---------- */
+.cell-tempo {
+  flex: 1 1 auto;
+  padding: clamp(16px, 2.2vh, 26px) clamp(18px, 2.2vw, 32px) 0;
+  justify-content: space-between;
+  border-bottom: var(--line) solid var(--ink);
+  gap: clamp(12px, 1.8vh, 22px);
+}
+
+.tempo-hero-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin: auto 0;
+}
+
+.bpm-figure-wrap {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: clamp(10px, 1.2vw, 18px);
   cursor: pointer;
 }
 
-.led-glass-glare {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    172deg,
-    rgba(255, 245, 232, 0.11) 0%,
-    rgba(255, 245, 232, 0.03) 34%,
-    transparent 35%
-  );
-  pointer-events: none;
+.bpm-figure {
+  font-size: clamp(104px, 13.5vw, 212px);
+  font-weight: 900;
+  letter-spacing: -0.065em;
+  line-height: 0.82;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
 }
 
-.led-svg {
-  width: 92%;
-  height: 88%;
-  display: block;
-}
-
-.led-seg {
-  transition: fill 70ms ease;
-}
-
-.led-seg--off {
-  fill: rgba(112, 46, 12, 0.22);
-}
-
-.led-seg--on {
-  fill: #ff821a;
-  filter: url(#led-glow);
-}
-
-.led-bpm-label {
-  fill: #f07616;
-  filter: drop-shadow(0 0 4px rgba(255, 118, 18, 0.55));
-}
-
-.led-edit-wrap {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-  padding: 0 12px;
-}
-
-.led-edit-input {
-  width: 92px;
+.bpm-input {
+  width: clamp(180px, 20vw, 300px);
+  font-family: var(--font-sans);
+  font-size: clamp(92px, 12vw, 180px);
+  font-weight: 900;
+  letter-spacing: -0.06em;
+  line-height: 0.85;
+  color: var(--cobalt);
   background: transparent;
   border: none;
-  border-bottom: 2px solid #ff821a;
-  color: #ff8e2b;
-  font-family: var(--font-display);
-  font-size: 40px;
-  font-weight: 800;
-  text-align: right;
+  border-bottom: 4px solid var(--cobalt);
   outline: none;
-  text-shadow: 0 0 10px rgba(255, 126, 20, 0.65);
+  padding: 0;
 }
 
-.led-edit-input::-webkit-inner-spin-button,
-.led-edit-input::-webkit-outer-spin-button {
+.bpm-input::-webkit-inner-spin-button,
+.bpm-input::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
 
-.led-edit-unit {
-  color: #f07616;
-  font-size: 16px;
-  font-weight: 700;
-}
-
-/* ---------- ROTARY TEMPO KNOB ---------- */
-.ctrl-knob {
-  padding: 0;
-}
-
-.tempo-knob {
-  width: min(100%, 172px);
-  aspect-ratio: 180 / 174;
-  cursor: grab;
-  touch-action: none;
-  border-radius: 50%;
-}
-
-.tempo-knob:active {
-  cursor: grabbing;
-}
-
-.tempo-knob-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-  overflow: visible;
-}
-
-.knob-scale-label {
-  font-family: var(--font-display);
-  font-size: 14.5px;
-  font-weight: 700;
-  fill: var(--ink-primary);
-  letter-spacing: -0.02em;
-}
-
-/* ---------- SCULPTED HARDWARE KEYCAPS (SHARED BASE) ---------- */
-.hw-key {
-  position: relative;
-  border-radius: 10px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition:
-    transform 65ms ease,
-    box-shadow 90ms ease,
-    background 90ms ease,
-    border-color 90ms ease;
-}
-
-.hw-key--beige {
-  background: linear-gradient(180deg, var(--key-top) 0%, var(--key-mid) 58%, var(--key-bot) 100%);
-  border: 1.5px solid rgba(58, 45, 31, 0.56);
-  color: var(--key-ink);
-  box-shadow:
-    inset 0 2px 1px rgba(255, 252, 245, 0.8),
-    inset 0 -2.5px 3px rgba(74, 58, 40, 0.3),
-    0 3.5px 5px rgba(28, 20, 12, 0.34),
-    0 1.5px 1px rgba(28, 20, 12, 0.44);
-}
-
-.hw-key--beige:hover {
-  background: linear-gradient(180deg, #efe4d2 0%, #dfd0b8 58%, #cab79c 100%);
-}
-
-.hw-key--beige:active,
-.hw-key--beige.is-flashing {
-  transform: translateY(1.5px);
-  box-shadow:
-    inset 0 2px 3px rgba(58, 45, 31, 0.34),
-    inset 0 -1px 1px rgba(255, 250, 240, 0.4),
-    0 1px 2px rgba(28, 20, 12, 0.36);
-}
-
-.hw-key--orange-selected {
-  background: linear-gradient(180deg, #fb9228 0%, #ee7011 55%, #d65407 100%);
-  border: 1.5px solid #8a3404;
-  color: #15100c;
-  box-shadow:
-    inset 0 2px 1.5px rgba(255, 224, 180, 0.72),
-    inset 0 -2.5px 3px rgba(112, 36, 4, 0.42),
-    0 3px 6px rgba(180, 72, 8, 0.38),
-    0 1px 2px rgba(28, 16, 6, 0.45);
-}
-
-.hw-key--orange-selected:active {
-  transform: translateY(1.5px);
-}
-
-/* ---------- - / + AND TAP MODULE ---------- */
-.ctrl-nudge-tap {
+.bpm-unit-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 10px;
-  width: 100%;
-  max-width: 186px;
-  margin: 0 auto;
+  padding-bottom: clamp(6px, 1vh, 14px);
 }
 
-.nudge-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  width: 100%;
+.bpm-pulse-square {
+  width: clamp(14px, 1.4vw, 20px);
+  height: clamp(14px, 1.4vw, 20px);
+  background-color: var(--ink-faint);
 }
 
-.hw-key--nudge {
-  height: 46px;
-}
-
-.nudge-symbol {
-  font-size: 32px;
-  font-weight: 800;
-  line-height: 1;
-  transform: translateY(-1px);
-}
-
-.hw-key--tap {
-  width: 100%;
-  height: 48px;
-  font-size: 25px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-}
-
-/* ---------- METER SELECTOR ---------- */
-.ctrl-meter {
-  position: relative;
-  gap: 7px;
-  width: 100%;
-}
-
-.meter-rocker {
-  width: 100%;
-  max-width: 112px;
-  border-radius: 11px;
-  overflow: hidden;
-  border: 1.5px solid rgba(58, 45, 31, 0.62);
-  background: linear-gradient(180deg, var(--key-top) 0%, var(--key-mid) 50%, var(--key-bot) 100%);
-  box-shadow:
-    inset 0 1.5px 1px rgba(255, 252, 245, 0.75),
-    0 3.5px 5px rgba(28, 20, 12, 0.34),
-    0 1.5px 1px rgba(28, 20, 12, 0.44);
-  display: flex;
-  flex-direction: column;
-}
-
-.meter-step-btn {
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
-  height: 29px;
-  width: 100%;
-  background: linear-gradient(180deg, rgba(255, 250, 240, 0.32) 0%, rgba(164, 144, 118, 0.14) 100%);
-}
-
-.meter-step-btn--up {
-  border-bottom: 1.5px solid rgba(58, 45, 31, 0.42);
-}
-
-.meter-step-btn--down {
-  border-top: 1.5px solid rgba(58, 45, 31, 0.42);
-}
-
-.meter-step-btn:hover {
-  background: rgba(255, 252, 245, 0.45);
-}
-
-.meter-step-btn:active {
-  transform: none;
-  background: rgba(74, 58, 40, 0.18);
-  box-shadow: inset 0 2px 3px rgba(48, 36, 24, 0.3);
-}
-
-.meter-arrow-svg {
-  width: 13px;
-  height: 9px;
-  color: var(--ink-primary);
-}
-
-.meter-display-btn {
-  height: 46px;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(180deg, rgba(245, 236, 222, 0.45) 0%, rgba(214, 198, 174, 0.45) 100%);
-}
-
-.meter-display-btn:hover {
-  background: rgba(255, 250, 242, 0.55);
-}
-
-.meter-value {
-  font-size: 31px;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  color: var(--ink-primary);
-  line-height: 1;
-}
-
-.meter-mobile-btn {
-  display: none;
-}
-
-/* Meter Quick Picker Popover */
-.meter-popover {
-  position: absolute;
-  top: calc(100% + 10px);
-  right: 0;
-  z-index: 40;
-  width: 248px;
-  padding: 12px;
-  border-radius: 13px;
-  background: linear-gradient(180deg, #b8a890 0%, #9f8e76 100%);
-  border: 1.5px solid rgba(48, 36, 24, 0.65);
-  box-shadow:
-    inset 0 1.5px 1px rgba(255, 250, 240, 0.35),
-    0 16px 32px rgba(0, 0, 0, 0.52);
-}
-
-.meter-popover-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 9px;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  color: #1d1712;
-}
-
-.meter-popover-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-}
-
-.meter-option-btn {
-  height: 36px;
-  border-radius: 7px;
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-}
-
-/* ---------- MIDDLE BEAT PAD BAY ---------- */
-.pads-bay {
-  display: grid;
-  grid-template-columns: 76px 1fr 76px;
-  align-items: center;
-  padding: 14px 18px 16px;
-  gap: 18px;
-}
-
-/* Decorative speaker ventilation slots */
-.speaker-grille {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 0 4px;
-}
-
-.speaker-slot {
-  display: block;
-  width: 100%;
-  height: 7px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #3c3228 0%, #5b4d3f 65%, #756453 100%);
-  box-shadow:
-    inset 0 2px 2.5px rgba(0, 0, 0, 0.72),
-    0 1.5px 0 rgba(255, 250, 240, 0.65);
-}
-
-.beat-pads-grid {
-  display: grid;
-  grid-template-columns: repeat(var(--desktop-cols, 4), minmax(0, 1fr));
-  gap: 12px;
-  width: 100%;
-  max-width: 660px;
-  margin: 0 auto;
-}
-
-.beat-pad-wrap {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.beat-pad {
-  width: 100%;
-  aspect-ratio: 1.12 / 1;
-  min-height: 92px;
-  border-radius: 12px;
-  padding: 10px;
-  flex-direction: column;
-}
-
-.beat-pads-grid--dense .beat-pad {
-  min-height: 76px;
-  aspect-ratio: 1.05 / 1;
-  padding: 7px;
-}
-
-.beat-pad-index {
-  position: absolute;
-  top: 7px;
-  left: 10px;
-  font-size: 20px;
-  font-weight: 800;
-  font-style: italic;
-  line-height: 1;
-  color: inherit;
-  opacity: 0.92;
-}
-
-.beat-pads-grid--dense .beat-pad-index {
-  font-size: 16px;
-  top: 5px;
-  left: 7px;
-}
-
-/* Subtle accent LED indicator pip on Beat 01 */
-.beat-accent-dot {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #c84b10;
-  box-shadow:
-    inset 0 1px 1px rgba(255, 220, 180, 0.6),
-    0 0 4px rgba(210, 74, 12, 0.45);
-}
-
-.beat-accent-dot.is-lit {
-  background: #fff3d6;
-  box-shadow: 0 0 8px #ffffff;
-}
-
-.beat-pad-icon-wrap {
-  width: 72%;
-  max-width: 90px;
-  margin-top: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.beat-pad-icon {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-@keyframes subPulse {
+@keyframes swissPulse {
   0% {
-    transform: scale(1.09);
+    background-color: var(--vermilion);
+    transform: scale(1.22);
   }
   100% {
+    background-color: var(--vermilion);
     transform: scale(1);
   }
 }
 
-.beat-pad-icon-wrap.is-pulsing {
-  animation: subPulse 110ms ease-out;
+.bpm-pulse-square.is-flashing {
+  background-color: var(--vermilion);
+  animation: swissPulse 120ms ease-out;
 }
 
-/* Active illuminated playing beat pad (vivid orange hardware LED) */
-.beat-pad--active {
-  background: linear-gradient(180deg, #ff811e 0%, #f1640a 52%, #d84b03 100%);
-  border: 1.5px solid #8a2e02;
-  color: #140d08;
-  box-shadow:
-    inset 0 2px 2px rgba(255, 228, 186, 0.72),
-    inset 0 -3px 4px rgba(122, 36, 2, 0.48),
-    0 0 18px rgba(245, 102, 12, 0.55),
-    0 4px 8px rgba(28, 16, 6, 0.4);
-}
-
-/* Visual cue when a muted/rest beat is the current beat */
-.beat-pad--active-muted {
-  background: linear-gradient(180deg, #e7b57d 0%, #d79c5f 55%, #bf8246 100%);
-  border: 1.5px solid #8c5522;
-  color: #1c130c;
-  box-shadow:
-    inset 0 2px 1.5px rgba(255, 236, 210, 0.6),
-    inset 0 -2.5px 3px rgba(96, 54, 16, 0.35),
-    0 0 10px rgba(226, 134, 42, 0.35),
-    0 3px 6px rgba(28, 20, 12, 0.34);
-}
-
-/* Selected-for-editing orange highlight frame (matches Beat 03 in reference!) */
-.beat-pad--editing {
-  outline: none;
-  box-shadow:
-    inset 0 0 0 2.5px #f06a0d,
-    inset 0 2px 2px rgba(255, 248, 236, 0.7),
-    0 0 0 2px #ef670c,
-    0 0 12px rgba(239, 103, 12, 0.42),
-    0 4px 6px rgba(28, 20, 12, 0.38);
-}
-
-.beat-pad--active.beat-pad--editing {
-  box-shadow:
-    inset 0 0 0 2px rgba(255, 234, 202, 0.78),
-    0 0 0 2.5px #ff7e1a,
-    0 0 20px rgba(248, 108, 14, 0.65),
-    0 4px 8px rgba(28, 16, 6, 0.42);
-}
-
-/* Orange downward pointer caret connecting selected beat pad to EDIT BEAT tray */
-.beat-pad-caret {
-  position: absolute;
-  bottom: -9px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 0;
-  height: 0;
-  border-left: 9px solid transparent;
-  border-right: 9px solid transparent;
-  border-top: 9px solid #ef670c;
-  filter: drop-shadow(0 2px 2px rgba(42, 22, 6, 0.45));
-  z-index: 4;
-}
-
-/* ---------- EDIT BEAT SUBDIVISION DRAWER ---------- */
-.edit-tray {
-  position: relative;
-  z-index: 2;
-  border-radius: 13px;
-  padding: 12px 18px 18px;
-  background: linear-gradient(180deg, var(--tray-top) 0%, var(--tray-bot) 100%);
-  border: 1.5px solid rgba(64, 50, 34, 0.56);
-  box-shadow:
-    inset 0 4px 10px rgba(46, 35, 24, 0.34),
-    inset 0 -1px 0 rgba(255, 250, 240, 0.35),
-    0 1.5px 0 rgba(255, 250, 240, 0.68);
-  animation: trayReveal 160ms ease-out;
-}
-
-@keyframes trayReveal {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.edit-tray-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-  gap: 8px;
-}
-
-.edit-tray-title-group {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.edit-tray-title {
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: var(--ink-primary);
-  text-shadow: 0 1px 0 rgba(255, 250, 240, 0.32);
-}
-
-.edit-tray-subname {
-  font-size: 14px;
+.bpm-unit {
+  font-family: var(--font-mono);
+  font-size: clamp(14px, 1.3vw, 18px);
   font-weight: 700;
-  letter-spacing: 0.04em;
-  color: rgba(24, 20, 16, 0.68);
+  letter-spacing: 0.1em;
+  color: var(--vermilion);
 }
 
-.edit-tray-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.mobile-quick-stack {
+  display: none;
 }
 
-.tray-apply-all-btn {
-  padding: 3px 9px;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  color: var(--ink-primary);
-  background: rgba(234, 222, 204, 0.55);
-  border: 1px solid rgba(58, 45, 31, 0.45);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 252, 245, 0.6),
-    0 1px 2px rgba(28, 20, 12, 0.25);
-  transition: background 90ms ease, transform 60ms ease;
-}
-
-.tray-apply-all-btn:hover {
-  background: rgba(244, 234, 218, 0.85);
-}
-
-.tray-apply-all-btn:active {
-  transform: translateY(1px);
-}
-
-.tray-close-btn {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--ink-primary);
-  transition: background 90ms ease;
-}
-
-.tray-close-btn:hover {
-  background: rgba(24, 20, 16, 0.12);
-}
-
-.subdivision-grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 9px;
-  max-width: 680px;
-  margin: 0 auto;
-}
-
-.sub-btn {
-  height: 58px;
-  border-radius: 9px;
-  padding: 6px 8px;
-}
-
-.sub-btn-icon {
-  width: 100%;
-  max-width: 64px;
-  height: 100%;
-  display: block;
-}
-
-/* ---------- BOTTOM TRANSPORT & ACCENT BAR ---------- */
-.transport-bar {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 16px;
-  padding: 4px 20px 2px;
-}
-
-.footer-stripes {
+/* ---------- GEOMETRIC TEMPO SCRUBBER ---------- */
+.scrubber-wrap {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 8px;
+  width: 100%;
 }
 
-.footer-stripe {
-  height: 9px;
-  border-radius: 1px;
-  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.18), 0 1px 0 rgba(255, 250, 240, 0.35);
-}
-
-.footer-stripe--terracotta {
-  background: linear-gradient(180deg, #cf4815 0%, var(--stripe-terracotta) 100%);
-}
-
-.footer-stripe--ochre {
-  background: linear-gradient(180deg, #c6881f 0%, var(--stripe-ochre) 100%);
-}
-
-.transport-controls {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-}
-
-.hw-key--start {
-  min-width: 224px;
-  height: 58px;
-  border-radius: 11px;
-  gap: 10px;
-  font-size: 29px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: #140f0b;
-  background: linear-gradient(180deg, #fa7c1c 0%, #ea620b 55%, #cf4c04 100%);
-  border: 1.5px solid #7d2c02;
-  box-shadow:
-    inset 0 2px 1.5px rgba(255, 224, 184, 0.72),
-    inset 0 -3px 4px rgba(114, 38, 4, 0.45),
-    0 4px 7px rgba(28, 18, 10, 0.42),
-    0 1.5px 1px rgba(28, 18, 10, 0.5);
-}
-
-.hw-key--start:hover {
-  background: linear-gradient(180deg, #ff882b 0%, #f16912 55%, #d65206 100%);
-}
-
-.hw-key--start:active {
-  transform: translateY(1.5px);
-}
-
-.hw-key--start.is-running {
-  box-shadow:
-    inset 0 2px 3px rgba(255, 232, 198, 0.8),
-    inset 0 -2px 3px rgba(114, 38, 4, 0.45),
-    0 0 18px rgba(248, 112, 16, 0.52),
-    0 2px 5px rgba(28, 18, 10, 0.42);
-}
-
-.hw-key--stop {
-  min-width: 176px;
-  height: 58px;
-  border-radius: 11px;
-  gap: 10px;
-  font-size: 29px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: #ece4d6;
-  background: linear-gradient(180deg, var(--dark-top) 0%, var(--dark-mid) 55%, var(--dark-bot) 100%);
-  border: 1.5px solid #0c0b0a;
-  box-shadow:
-    inset 0 2px 1px rgba(255, 250, 240, 0.16),
-    inset 0 -3px 4px rgba(0, 0, 0, 0.65),
-    0 4px 7px rgba(20, 14, 8, 0.48),
-    0 1.5px 1px rgba(0, 0, 0, 0.55);
-}
-
-.hw-key--stop:hover {
-  background: linear-gradient(180deg, #3e3a37 0%, #2a2826 55%, #1a1918 100%);
-}
-
-.hw-key--stop:active {
-  transform: translateY(1.5px);
-}
-
-.transport-icon {
-  width: 18px;
-  height: 20px;
-  flex-shrink: 0;
-}
-
-.transport-icon--stop {
-  width: 16px;
-  height: 16px;
-}
-
-.transport-divider {
-  width: 2px;
-  height: 46px;
-  margin: 0 2px;
-  background: linear-gradient(
-    90deg,
-    rgba(66, 52, 36, 0.34) 0%,
-    rgba(66, 52, 36, 0.34) 50%,
-    rgba(255, 250, 240, 0.6) 50%,
-    rgba(255, 250, 240, 0.6) 100%
-  );
-}
-
-/* ---------- PHYSICAL RIBBED ACCENT SLIDE SWITCH ---------- */
-.accent-control {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-}
-
-.panel-label--accent {
-  font-size: 16px;
-}
-
-.accent-switch-row {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.accent-state-label {
-  font-size: 16px;
-  font-weight: 800;
-  color: rgba(24, 20, 16, 0.52);
-  cursor: pointer;
-  transition: color 100ms ease;
-}
-
-.accent-state-label.is-active {
-  color: var(--ink-primary);
-}
-
-.hw-slide-switch {
-  width: 56px;
-  height: 28px;
-  padding: 2px;
-  border-radius: 7px;
-  background: linear-gradient(180deg, #1b1714 0%, #2c2620 100%);
-  border: 1.5px solid rgba(36, 28, 20, 0.85);
-  box-shadow:
-    inset 0 3px 5px rgba(0, 0, 0, 0.85),
-    0 1.5px 0 rgba(255, 250, 240, 0.65);
-  display: flex;
-  align-items: center;
-}
-
-.hw-slide-track {
+.scrubber-track {
   position: relative;
   width: 100%;
-  height: 100%;
-  display: block;
+  height: clamp(42px, 5.4vh, 56px);
+  border: var(--line) solid var(--ink);
+  background-color: var(--paper-alt);
+  cursor: ew-resize;
+  touch-action: none;
+  overflow: hidden;
 }
 
-.hw-slide-thumb {
+.scrubber-fill {
   position: absolute;
   top: 0;
   left: 0;
-  width: 28px;
-  height: 100%;
-  border-radius: 4.5px;
-  background: linear-gradient(180deg, #ece0cd 0%, #cfc0a8 55%, #b5a388 100%);
-  border: 1px solid rgba(56, 44, 30, 0.72);
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 252, 245, 0.82),
-    0 2px 3px rgba(0, 0, 0, 0.55);
+  bottom: 0;
+  background-color: var(--vermilion);
+  pointer-events: none;
+}
+
+.scrubber-ticks {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 2px;
+  pointer-events: none;
+}
+
+.scrubber-tick {
+  width: 1.5px;
+  height: 28%;
+  background-color: rgba(17, 17, 17, 0.42);
+}
+
+.scrubber-tick--major {
+  height: 54%;
+  background-color: var(--ink);
+}
+
+.scrubber-cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  transform: translateX(-50%);
+  background-color: var(--ink);
+  pointer-events: none;
+}
+
+.scrubber-scale {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.scrubber-scale span.is-near {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* ---------- TEMPO ACTION STEPPERS & TAP ---------- */
+.tempo-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) 1.55fr;
+  margin: 0 calc(clamp(18px, 2.2vw, 32px) * -1);
+  border-top: var(--line) solid var(--ink);
+}
+
+.tempo-action-btn {
+  height: clamp(48px, 6.2vh, 62px);
+  font-family: var(--font-mono);
+  font-size: clamp(14px, 1.3vw, 17px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2.5px;
-  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  border-right: var(--line) solid var(--ink);
+  background-color: var(--paper);
+  color: var(--ink);
+  transition: background-color 65ms ease, color 65ms ease;
 }
 
-.hw-slide-switch.is-on .hw-slide-thumb {
-  transform: translateX(21px);
+.tempo-action-btn:last-child {
+  border-right: none;
 }
 
-.hw-slide-grip {
-  width: 1.5px;
-  height: 12px;
-  border-radius: 1px;
-  background: rgba(58, 45, 31, 0.45);
-  box-shadow: 0.8px 0 0 rgba(255, 250, 240, 0.55);
+.tempo-action-btn:hover {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+.tempo-action-btn:active {
+  background-color: var(--cobalt);
+  color: var(--paper);
+}
+
+.tempo-action-btn--tap {
+  font-family: var(--font-sans);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  background-color: var(--paper-alt);
+}
+
+.tempo-action-btn--tap.is-flashing,
+.tempo-action-btn--tap:active {
+  background-color: var(--cadmium);
+  color: var(--ink);
+}
+
+/* ---------- BOTTOM LEFT: METER + TRANSPORT ---------- */
+.left-bottom-row {
+  display: grid;
+  grid-template-columns: 1fr 1.12fr;
+  height: clamp(148px, 21vh, 210px);
+  flex-shrink: 0;
+}
+
+.cell-meter {
+  padding: 12px 18px 14px;
+  border-right: var(--line) solid var(--ink);
+  justify-content: space-between;
+  background-color: var(--paper);
+}
+
+.meter-steppers {
+  display: flex;
+  gap: 6px;
+}
+
+.meter-arrow-btn {
+  width: 28px;
+  height: 26px;
+  border: var(--line) solid var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  transition: background-color 65ms ease, color 65ms ease;
+}
+
+.meter-arrow-btn:hover {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+.meter-hero-btn {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  padding-top: 6px;
+  transition: color 75ms ease;
+}
+
+.meter-hero-btn:hover,
+.meter-hero-btn.is-open {
+  color: var(--cobalt);
+}
+
+.meter-hero-value {
+  font-size: clamp(54px, 5.8vw, 86px);
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  line-height: 0.88;
+  font-variant-numeric: tabular-nums;
+}
+
+.meter-hero-hint {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+/* Bold Full-Bleed Transport Block */
+.transport-hero-btn {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 14px 20px 18px;
+  width: 100%;
+  height: 100%;
+  transition: background-color 85ms ease, color 85ms ease;
+}
+
+.transport-hero-btn.is-stopped {
+  background-color: var(--vermilion);
+  color: var(--paper);
+}
+
+.transport-hero-btn.is-stopped:hover {
+  background-color: var(--vermilion-dark);
+}
+
+.transport-hero-btn.is-playing {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+.transport-hero-btn.is-playing:hover {
+  background-color: #242424;
+}
+
+.transport-hero-btn.is-playing .transport-glyph {
+  color: var(--vermilion);
+}
+
+.transport-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  opacity: 0.85;
+}
+
+.transport-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(32px, 3.3vw, 48px);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+
+.transport-glyph {
+  width: clamp(22px, 2.2vw, 30px);
+  height: clamp(22px, 2.2vw, 30px);
+  flex-shrink: 0;
+}
+
+/* ---------- SWISS CATALOG METER PICKER OVERLAY ---------- */
+.meter-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background-color: var(--ink);
+  color: var(--paper);
+  display: flex;
+  flex-direction: column;
+}
+
+.meter-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: var(--line) solid rgba(243, 239, 230, 0.25);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.meter-sheet-close {
+  padding: 6px 12px;
+  border: 1.5px solid var(--paper);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--paper);
+  transition: background-color 70ms ease, color 70ms ease;
+}
+
+.meter-sheet-close:hover {
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+.meter-sheet-grid {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 1fr;
+}
+
+.meter-sheet-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border-right: 1px solid rgba(243, 239, 230, 0.2);
+  border-bottom: 1px solid rgba(243, 239, 230, 0.2);
+  color: var(--paper);
+  transition: background-color 65ms ease, color 65ms ease;
+}
+
+.meter-sheet-item:hover {
+  background-color: rgba(243, 239, 230, 0.12);
+}
+
+.meter-sheet-item.is-selected {
+  background-color: var(--cadmium);
+  color: var(--ink);
+}
+
+.meter-sheet-label {
+  font-size: clamp(24px, 2.5vw, 34px);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.meter-sheet-beats {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.72;
+}
+
+/* ---------- 03 / BEAT SEQUENCE MATRIX ---------- */
+.cell-beats {
+  flex: 1.05 1 auto;
+  border-bottom: var(--line) solid var(--ink);
+}
+
+.beats-grid {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(var(--desktop-beat-cols, 4), minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  background-color: var(--ink);
+  gap: var(--line);
+}
+
+.beat-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(12px, 1.6vh, 18px) clamp(12px, 1.4vw, 18px) clamp(12px, 1.4vh, 16px);
+  background-color: var(--paper);
+  color: var(--ink);
+  text-align: left;
+  transition: background-color 60ms ease, color 60ms ease;
+}
+
+.beat-tile:hover {
+  background-color: var(--paper-alt);
+}
+
+/* Bold Swiss Cobalt selection state */
+.beat-tile.is-selected {
+  background-color: var(--cobalt);
+  color: var(--paper);
+}
+
+.beat-tile.is-selected:hover {
+  background-color: var(--cobalt-dark);
+}
+
+/* Dramatic Swiss Vermilion active playback pulse — 0ms instant optical snap */
+.beat-tile.is-playing {
+  background-color: var(--vermilion);
+  color: var(--paper);
+  transition: none;
+}
+
+/* Visual distinction when a muted/rest beat is passed */
+.beat-tile.is-playing-rest {
+  background-color: var(--ink);
+  color: var(--paper);
+  transition: none;
+}
+
+/* Beat 1 Accent vivid cadmium top stripe when playing */
+.beat-tile.is-accent.is-playing {
+  box-shadow: inset 0 7px 0 var(--cadmium);
+}
+
+/* Clear visual cue when a beat is BOTH selected for editing AND currently playing */
+.beat-tile.is-selected.is-playing {
+  box-shadow: inset 0 -7px 0 var(--cobalt);
+}
+
+.beat-tile.is-accent.is-selected.is-playing {
+  box-shadow:
+    inset 0 7px 0 var(--cadmium),
+    inset 0 -7px 0 var(--cobalt);
+}
+
+.beat-tile-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  gap: 6px;
+}
+
+.beat-tile-num {
+  font-size: clamp(22px, 2.3vw, 34px);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+  font-variant-numeric: tabular-nums;
+}
+
+.beat-tile-badges {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.beat-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
+  line-height: 1.2;
+}
+
+.beat-badge--acc {
+  background-color: var(--cadmium);
+  color: var(--ink);
+}
+
+.beat-badge--edit {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+.beat-tile.is-selected .beat-badge--edit {
+  background-color: var(--paper);
+  color: var(--cobalt);
+}
+
+.beat-tile.is-playing .beat-badge--edit {
+  background-color: var(--cobalt);
+  color: var(--paper);
+}
+
+.beat-tile-icon-wrap {
+  width: 100%;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 0;
+}
+
+.beat-tile-icon {
+  width: min(78%, 116px);
+  max-height: clamp(54px, 9.5vh, 96px);
+  height: auto;
+  display: block;
+}
+
+.beats-grid--dense .beat-tile-icon {
+  width: min(72%, 82px);
+  max-height: clamp(38px, 6.2vh, 62px);
+}
+
+/* Geometric Swiss Timeline Dots */
+.beat-timeline {
+  position: relative;
+  width: 100%;
+  height: 14px;
+  display: flex;
+  align-items: center;
+}
+
+.beat-timeline-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background-color: currentColor;
+  opacity: 0.28;
+}
+
+.beat-timeline-dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  transform: translateX(-50%);
+  background-color: currentColor;
+  opacity: 0.65;
+  transition: transform 55ms ease, background-color 55ms ease;
+}
+
+.beat-timeline-dot--main {
+  width: 9px;
+  height: 9px;
+  opacity: 1;
+}
+
+.beat-timeline-dot--lit {
+  opacity: 1;
+  background-color: var(--cadmium);
+  transform: translateX(-50%) scale(1.45);
+}
+
+.beat-timeline--rest {
+  justify-content: center;
+}
+
+.beat-timeline-rest-label {
+  position: relative;
+  padding: 0 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  opacity: 0.6;
+}
+
+/* ---------- 04 / SUBDIVISION PALETTE ---------- */
+.cell-subdivisions {
+  flex: 1 1 auto;
+}
+
+.sub-header {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  border-bottom: var(--line) solid var(--ink);
+  min-height: 44px;
+  background-color: var(--paper);
+}
+
+.sub-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+  min-width: 0;
+}
+
+.sub-kicker {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.sub-active-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 3px 9px;
+  background-color: var(--cobalt);
+  color: var(--paper);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sub-apply-all-btn {
+  padding: 0 20px;
+  border-left: var(--line) solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  background-color: var(--paper);
+  color: var(--ink);
+  transition: background-color 70ms ease, color 70ms ease;
+}
+
+.sub-apply-all-btn:hover {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+.sub-apply-all-btn:active {
+  background-color: var(--cadmium);
+  color: var(--ink);
+}
+
+.sub-grid {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  background-color: var(--ink);
+  gap: var(--line);
+}
+
+.sub-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: clamp(8px, 1.2vh, 14px) 10px;
+  background-color: var(--paper);
+  color: var(--ink);
+  transition: background-color 65ms ease, color 65ms ease;
+}
+
+.sub-tile:hover {
+  background-color: var(--paper-alt);
+}
+
+.sub-tile.is-selected {
+  background-color: var(--cobalt);
+  color: var(--paper);
+}
+
+.sub-tile-icon {
+  width: min(72%, 72px);
+  max-height: clamp(34px, 5.2vh, 52px);
+  height: auto;
+  display: block;
+}
+
+.sub-tile-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+
+.sub-tile.is-selected .sub-tile-label {
+  opacity: 0.95;
+}
+
+/* Mobile bottom transport hidden on desktop/tablet */
+.mobile-transport-bar {
+  display: none;
 }
 
 /* ============================================================================
-   TABLET BREAKPOINT (640px - 899px)
+   TABLET BREAKPOINT (640px - 959px)
    ============================================================================ */
-@media (max-width: 899px) and (min-width: 640px) {
-  .chassis {
-    padding: 16px 18px 18px;
-    border-radius: 18px;
-    gap: 11px;
+@media (max-width: 959px) and (min-width: 640px) {
+  .brand-tag {
+    display: none;
   }
 
-  .header-brand-row {
-    padding: 0 22px;
+  .poster-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
   }
 
-  .control-bay {
-    grid-template-columns: 1.2fr 2px 1.22fr 2px 1.02fr 2px 0.74fr;
-    padding: 10px 12px;
-    gap: 8px;
+  .col-left {
+    border-right: none;
+    border-bottom: var(--line) solid var(--ink);
   }
 
-  .ctrl-divider {
-    height: 94px;
+  .bpm-figure {
+    font-size: clamp(92px, 15vw, 134px);
   }
 
-  .hw-key--nudge {
-    height: 40px;
+  .left-bottom-row {
+    height: 112px;
   }
 
-  .hw-key--tap {
-    height: 42px;
-    font-size: 22px;
+  .meter-hero-value {
+    font-size: 52px;
   }
 
-  .meter-display-btn {
-    height: 40px;
+  .transport-main {
+    font-size: 32px;
   }
 
-  .meter-value {
-    font-size: 26px;
+  .beats-grid {
+    min-height: 164px;
   }
 
-  .pads-bay {
-    grid-template-columns: 44px 1fr 44px;
-    padding: 12px 12px 14px;
-    gap: 12px;
-  }
-
-  .beat-pad {
-    min-height: 78px;
-  }
-
-  .transport-bar {
-    grid-template-columns: 36px 1fr 36px;
-    padding: 4px 14px 2px;
-    gap: 10px;
-  }
-
-  .hw-key--start {
-    min-width: 168px;
-    height: 52px;
-    font-size: 24px;
-  }
-
-  .hw-key--stop {
-    min-width: 138px;
-    height: 52px;
-    font-size: 24px;
+  .sub-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    min-height: 170px;
   }
 }
 
 /* ============================================================================
-   MOBILE HANDHELD LAYOUT (< 640px) — Matches Right-Hand Reference Unit!
+   MOBILE EDITORIAL POSTER LAYOUT (< 640px)
    ============================================================================ */
 @media (max-width: 639px) {
-  #root {
-    padding: 8px;
-    justify-content: flex-start;
+  .poster {
+    min-height: 100dvh;
+    border-width: 0;
   }
 
-  .chassis {
-    width: min(100%, 420px);
-    border-radius: 20px;
-    padding: 14px 14px 32px;
-    gap: 10px;
+  .masthead {
+    min-height: 46px;
   }
 
-  .corner-screw {
-    width: 16px;
-    height: 16px;
-  }
-  .screw-tl { top: 10px; left: 10px; }
-  .screw-tr { top: 10px; right: 10px; }
-  .screw-bl { bottom: 9px; left: 12px; }
-  .screw-br { bottom: 9px; right: 12px; }
-
-  .header-brand-row {
-    align-items: center;
-    padding: 0 20px;
-  }
-
-  .brand-model {
-    font-size: 29px;
-  }
-
-  .brand-subtitle {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 0;
-    font-size: 13.5px;
-    line-height: 1.02;
-    text-align: right;
-  }
-
-  .stripe {
-    height: 6.5px;
-  }
-
-  /* Two-row mobile control bay:
-     Row 1: [LED 120 BPM] [4 / 4]
-     Row 2: [Rotary Knob] [- + / TAP] */
-  .control-bay {
-    grid-template-columns: 1.25fr 0.85fr;
-    grid-template-areas:
-      'tempo meter'
-      'knob nudge';
-    padding: 10px;
-    gap: 10px;
-    row-gap: 12px;
-  }
-
-  .ctrl-divider {
-    display: none;
-  }
-
-  .ctrl-tempo {
-    grid-area: tempo;
-    padding: 0;
-    width: 100%;
-  }
-
-  .panel-label--tempo,
-  .panel-label--meter {
-    display: none;
-  }
-
-  .led-bezel {
-    max-width: none;
-    height: 56px;
-    aspect-ratio: auto;
-  }
-
-  .ctrl-meter {
-    grid-area: meter;
-    width: 100%;
-  }
-
-  .meter-rocker {
-    display: none;
-  }
-
-  .meter-mobile-btn {
-    display: inline-flex;
-    width: 100%;
-    height: 56px;
-    border-radius: 10px;
-    font-size: 27px;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-  }
-
-  .meter-mobile-btn.is-open {
-    box-shadow:
-      inset 0 0 0 2px #ef670c,
-      0 2px 6px rgba(239, 103, 12, 0.35);
-  }
-
-  .meter-popover {
-    right: 0;
-    width: min(276px, calc(100vw - 48px));
-  }
-
-  .ctrl-knob {
-    grid-area: knob;
-  }
-
-  .tempo-knob {
-    width: min(100%, 152px);
-  }
-
-  .ctrl-nudge-tap {
-    grid-area: nudge;
-    max-width: none;
+  .masthead-brand {
+    padding: 0 12px;
     gap: 9px;
   }
 
-  .nudge-row {
-    gap: 8px;
-  }
-
-  .hw-key--nudge {
-    height: 44px;
-  }
-
-  .hw-key--tap {
-    height: 46px;
-    font-size: 22px;
-  }
-
-  /* Beat pads: full width, no side speaker grilles */
-  .pads-bay {
-    grid-template-columns: 1fr;
-    padding: 10px 8px 12px;
-    gap: 0;
-  }
-
-  .speaker-grille {
-    display: none;
-  }
-
-  .beat-pads-grid {
-    grid-template-columns: repeat(var(--mobile-cols, 4), minmax(0, 1fr));
-    gap: 7px;
-  }
-
-  .beat-pad {
-    min-height: 76px;
-    aspect-ratio: 0.94 / 1;
-    border-radius: 10px;
-    padding: 6px 4px;
-  }
-
-  .beat-pad-index {
-    top: 5px;
-    left: 7px;
-    font-size: 16px;
-  }
-
-  .beat-accent-dot {
-    top: 7px;
-    right: 7px;
-    width: 6px;
-    height: 6px;
-  }
-
-  .beat-pad-icon-wrap {
-    width: 84%;
-    margin-top: 10px;
-  }
-
-  .beat-pad-caret {
-    bottom: -8px;
-    border-left-width: 7px;
-    border-right-width: 7px;
-    border-top-width: 7px;
-  }
-
-  /* Edit Beat Tray: 3 columns x 4 rows on mobile */
-  .edit-tray {
-    padding: 10px 10px 12px;
-  }
-
-  .edit-tray-title {
-    font-size: 15px;
-  }
-
-  .edit-tray-subname {
-    display: none;
-  }
-
-  .subdivision-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 7px;
-  }
-
-  .sub-btn {
-    height: 50px;
-    padding: 5px 6px;
-  }
-
-  /* Compact single-row mobile footer: [START] [STOP] [ACCENT] */
-  .transport-bar {
-    grid-template-columns: 1fr;
-    padding: 2px 4px 2px;
-    gap: 0;
-  }
-
-  .footer-stripes {
-    display: none;
-  }
-
-  .transport-controls {
-    width: 100%;
-    display: grid;
-    grid-template-columns: 1fr 1fr auto;
-    gap: 8px;
-    align-items: center;
-  }
-
-  .transport-divider {
-    display: none;
-  }
-
-  .hw-key--start,
-  .hw-key--stop {
-    min-width: 0;
-    width: 100%;
-    height: 46px;
-    border-radius: 9px;
-    font-size: 20px;
-    gap: 5px;
-  }
-
-  .transport-icon {
-    width: 13px;
-    height: 14px;
-  }
-
-  .transport-icon--stop {
+  .brand-mark {
     width: 12px;
     height: 12px;
   }
 
-  .accent-control {
-    gap: 3px;
+  .brand-title {
+    font-size: 18px;
   }
 
-  .panel-label--accent {
-    font-size: 12.5px;
+  .brand-tag,
+  .meta-chip--mono {
+    display: none;
   }
 
-  .accent-switch-row {
-    gap: 4px;
+  .meta-chip {
+    padding: 0 10px;
+    font-size: 10.5px;
   }
 
-  .accent-state-label {
+  .accent-block {
+    padding: 0 12px;
+    font-size: 10.5px;
+    gap: 6px;
+  }
+
+  .accent-block-dot {
+    width: 7px;
+    height: 7px;
+  }
+
+  .poster-grid {
+    grid-template-columns: 1fr;
+    flex: 1 1 auto;
+  }
+
+  .col-left {
+    border-right: none;
+    border-bottom: var(--line) solid var(--ink);
+  }
+
+  .cell-tempo {
+    padding: 10px 12px 0;
+    gap: 10px;
+    border-bottom: none;
+  }
+
+  .cell-kicker {
+    font-size: 10.5px;
+  }
+
+  .tempo-hero-row {
+    align-items: stretch;
+    margin: 0;
+  }
+
+  .bpm-figure-wrap {
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .bpm-figure {
+    font-size: clamp(78px, 23vw, 102px);
+    line-height: 0.84;
+  }
+
+  .bpm-input {
+    width: 148px;
+    font-size: 74px;
+  }
+
+  .bpm-unit-col {
+    gap: 5px;
+    padding-bottom: 4px;
+  }
+
+  .bpm-pulse-square {
+    width: 11px;
+    height: 11px;
+  }
+
+  .bpm-unit {
     font-size: 12px;
   }
 
-  .hw-slide-switch {
-    width: 44px;
-    height: 23px;
+  /* Show compact Meter + Tap stack right beside BPM on mobile */
+  .mobile-quick-stack {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    width: 114px;
+    flex-shrink: 0;
+    border: var(--line) solid var(--ink);
   }
 
-  .hw-slide-thumb {
-    width: 22px;
+  .mobile-meter-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 6px 9px;
+    border-bottom: var(--line) solid var(--ink);
+    background-color: var(--paper);
+    transition: background-color 70ms ease, color 70ms ease;
   }
 
-  .hw-slide-switch.is-on .hw-slide-thumb {
-    transform: translateX(15px);
+  .mobile-meter-btn.is-open {
+    background-color: var(--cadmium);
   }
 
-  .hw-slide-grip {
-    height: 10px;
-  }
-}
-
-/* Very small phones (< 360px) */
-@media (max-width: 359px) {
-  .brand-model {
-    font-size: 24px;
+  .mobile-btn-kicker {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
   }
 
-  .hw-key--start,
-  .hw-key--stop {
-    font-size: 17px;
+  .mobile-meter-val {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
   }
 
-  .accent-state-label {
-    font-size: 11px;
+  .mobile-tap-btn {
+    height: 34px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: 0.1em;
+    background-color: var(--paper-alt);
+    color: var(--ink);
+  }
+
+  .mobile-tap-btn.is-flashing,
+  .mobile-tap-btn:active {
+    background-color: var(--cadmium);
+  }
+
+  .scrubber-track {
+    height: 36px;
+  }
+
+  .scrubber-scale {
+    font-size: 9.5px;
+  }
+
+  .tempo-actions {
+    grid-template-columns: repeat(4, 1fr);
+    margin: 0 -12px;
+  }
+
+  .tempo-action-btn {
+    height: 38px;
+    font-size: 13px;
+  }
+
+  .tempo-action-btn--tap {
+    display: none;
+  }
+
+  /* Hide desktop left-bottom row on mobile (replaced by quick stack + sticky footer) */
+  .left-bottom-row {
+    display: none;
+  }
+
+  /* Full-screen Swiss catalog meter overlay on mobile */
+  .meter-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+  }
+
+  .meter-sheet-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .cell-kicker--padded {
+    padding: 8px 12px;
+  }
+
+  .beats-grid {
+    grid-template-columns: repeat(var(--mobile-beat-cols, 4), minmax(0, 1fr));
+  }
+
+  .beat-tile {
+    padding: 8px 8px 9px;
+    min-height: 102px;
+  }
+
+  .beat-tile-num {
+    font-size: 19px;
+  }
+
+  .beat-badge {
+    font-size: 8.5px;
+    padding: 1.5px 4px;
+  }
+
+  .beat-tile-icon {
+    width: min(86%, 68px);
+    max-height: 46px;
+  }
+
+  .sub-header {
+    min-height: 38px;
+  }
+
+  .sub-header-left {
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .sub-kicker {
+    font-size: 10.5px;
+  }
+
+  .sub-active-pill {
+    font-size: 10px;
+    padding: 2px 7px;
+  }
+
+  .sub-active-detail {
+    display: none;
+  }
+
+  .kicker-hint {
+    display: none;
+  }
+
+  .sub-apply-all-btn {
+    padding: 0 12px;
+    font-size: 10px;
+  }
+
+  .sub-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .sub-tile {
+    padding: 8px 4px;
+    gap: 3px;
+    min-height: 62px;
+  }
+
+  .sub-tile-icon {
+    width: min(76%, 48px);
+    max-height: 30px;
+  }
+
+  .sub-tile-label {
+    font-size: 9px;
+  }
+
+  /* Bold Mobile Bottom Transport Block */
+  .mobile-transport-bar {
+    display: block;
+    flex-shrink: 0;
+    border-top: var(--line) solid var(--ink);
+  }
+
+  .mobile-transport-btn {
+    width: 100%;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    transition: background-color 80ms ease;
+  }
+
+  .mobile-transport-btn.is-stopped {
+    background-color: var(--vermilion);
+    color: var(--paper);
+  }
+
+  .mobile-transport-btn.is-playing {
+    background-color: var(--ink);
+    color: var(--paper);
+  }
+
+  .mobile-transport-btn.is-playing .mobile-transport-glyph {
+    color: var(--vermilion);
+  }
+
+  .mobile-transport-glyph {
+    width: 18px;
+    height: 18px;
   }
 }
