@@ -13,8 +13,11 @@
   --cobalt-dark: #103491;
   --cadmium: #f5c316;
   --cadmium-dark: #ddb00e;
+  --beat-active: #1c1b19;
+  --beat-rest-active: #dfd8c8;
 
-  --line: 1.5px;
+  /* Strict integer 1px border prevents subpixel 1px/2px uneven rounding */
+  --line: 1px;
 
   --font-sans: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-mono: 'JetBrains Mono', 'SFMono-Regular', ui-monospace, monospace;

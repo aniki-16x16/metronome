@@ -17,9 +17,9 @@ import './App.css'
 const DEFAULT_METER_INDEX = TIME_SIGNATURES.findIndex((ts) => ts.id === '4/4')
 const INITIAL_SUBDIVISIONS: SubdivisionId[] = [
   'quarter',
-  'eighths',
-  'triplet',
-  'sixteenths',
+  'quarter',
+  'quarter',
+  'quarter',
 ]
 
 function padTwo(n: number): string {
@@ -39,8 +39,10 @@ export function App() {
   const [activeHasSound, setActiveHasSound] = useState<boolean>(true)
   const [pulseTick, setPulseTick] = useState<number>(0)
 
-  // Selected beat for subdivision editing (always valid index in current meter)
-  const [selectedBeat, setSelectedBeat] = useState<number>(2)
+  // Selected beat for subdivision editing (null = clean playback mode, click any beat to edit)
+  const [selectedBeat, setSelectedBeat] = useState<number | null>(null)
+  // Remember last edited beat index so closing drawer animation never blanks out mid-glide
+  const [lastEditedBeat, setLastEditedBeat] = useState<number>(0)
   const [meterSheetOpen, setMeterSheetOpen] = useState<boolean>(false)
   const [tapFlash, setTapFlash] = useState<boolean>(false)
 
@@ -113,7 +115,11 @@ export function App() {
       }
       return next
     })
-    setSelectedBeat((prev) => (prev >= nextMeter.beats ? nextMeter.beats - 1 : prev))
+    setSelectedBeat((prev) => {
+      if (prev === null) return null
+      return prev >= nextMeter.beats ? nextMeter.beats - 1 : prev
+    })
+    setLastEditedBeat((prev) => (prev >= nextMeter.beats ? nextMeter.beats - 1 : prev))
     setActiveBeat((prev) => (prev >= nextMeter.beats ? 0 : prev))
   }, [])
 
@@ -207,7 +213,11 @@ export function App() {
         e.preventDefault()
         handleTogglePlay()
       } else if (e.key === 'Escape') {
-        if (meterSheetOpen) setMeterSheetOpen(false)
+        if (meterSheetOpen) {
+          setMeterSheetOpen(false)
+        } else if (selectedBeat !== null) {
+          setSelectedBeat(null)
+        }
       } else if (e.key === 't' || e.key === 'T') {
         e.preventDefault()
         handleTapTempo()
@@ -222,7 +232,7 @@ export function App() {
 
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [handleTogglePlay, handleTapTempo, clampBpm, meterSheetOpen])
+  }, [handleTogglePlay, handleTapTempo, clampBpm, meterSheetOpen, selectedBeat])
 
   const commitBpmDraft = () => {
     const parsed = Number.parseInt(bpmDraft, 10)
@@ -233,6 +243,7 @@ export function App() {
   }
 
   const handleSelectSubdivision = (patternId: SubdivisionId) => {
+    if (selectedBeat === null) return
     setSubdivisions((prev) => {
       const next = [...prev]
       next[selectedBeat] = patternId
@@ -241,12 +252,26 @@ export function App() {
   }
 
   const handleApplyToAll = () => {
+    if (selectedBeat === null) return
     const currentSub = subdivisions[selectedBeat] ?? 'quarter'
     setSubdivisions(Array.from({ length: currentMeter.beats }, () => currentSub))
   }
 
-  const selectedPatternId: SubdivisionId = subdivisions[selectedBeat] ?? 'quarter'
-  const selectedPattern = SUBDIVISION_MAP[selectedPatternId] ?? SUBDIVISION_MAP.quarter
+  const handleToggleBeatEdit = (idx: number) => {
+    setSelectedBeat((prev) => {
+      if (prev === idx) return null
+      setLastEditedBeat(idx)
+      return idx
+    })
+  }
+
+  const isEditing = selectedBeat !== null
+  const displayEditBeat = Math.min(
+    selectedBeat ?? lastEditedBeat,
+    Math.max(0, currentMeter.beats - 1),
+  )
+  const displayPatternId: SubdivisionId = subdivisions[displayEditBeat] ?? 'quarter'
+  const displayPattern = SUBDIVISION_MAP[displayPatternId] ?? SUBDIVISION_MAP.quarter
 
   const desktopBeatCols =
     currentMeter.beats <= 4
@@ -480,24 +505,7 @@ export function App() {
             <div className="cell cell-meter">
               <div className="cell-kicker">
                 <span>02 / METER</span>
-                <div className="meter-steppers">
-                  <button
-                    type="button"
-                    className="meter-arrow-btn"
-                    aria-label="Previous time signature"
-                    onClick={() => applyMeterIndex(meterIndex - 1)}
-                  >
-                    −
-                  </button>
-                  <button
-                    type="button"
-                    className="meter-arrow-btn"
-                    aria-label="Next time signature"
-                    onClick={() => applyMeterIndex(meterIndex + 1)}
-                  >
-                    +
-                  </button>
-                </div>
+                <span className="kicker-right">{currentMeter.beats} BEATS</span>
               </div>
 
               <button
@@ -509,7 +517,7 @@ export function App() {
               >
                 <span className="meter-hero-value">{currentMeter.label}</span>
                 <span className="meter-hero-hint">
-                  {meterSheetOpen ? 'CLOSE' : 'SELECT ↗'}
+                  {meterSheetOpen ? 'CLOSE' : 'CHANGE ↗'}
                 </span>
               </button>
             </div>
@@ -543,143 +551,177 @@ export function App() {
             </button>
           </div>
 
-          {/* SWISS CATALOG METER PICKER OVERLAY */}
-          {meterSheetOpen && (
-            <div className="meter-sheet" role="dialog" aria-label="Select time signature">
-              <div className="meter-sheet-header">
-                <span>02 / TIME SIGNATURE CATALOG</span>
-                <button
-                  type="button"
-                  className="meter-sheet-close"
-                  onClick={() => setMeterSheetOpen(false)}
-                >
-                  ESC ×
-                </button>
-              </div>
-              <div className="meter-sheet-grid">
-                {TIME_SIGNATURES.map((ts, idx) => (
-                  <button
-                    key={ts.id}
-                    type="button"
-                    className={`meter-sheet-item ${idx === meterIndex ? 'is-selected' : ''}`}
-                    onClick={() => {
-                      applyMeterIndex(idx)
-                      setMeterSheetOpen(false)
-                    }}
-                  >
-                    <span className="meter-sheet-label">{ts.label}</span>
-                    <span className="meter-sheet-beats">{ts.beats}B</span>
-                  </button>
-                ))}
-              </div>
+          {/* SWISS CATALOG METER PICKER OVERLAY (always mounted for silky open/close) */}
+          <div
+            className={`meter-sheet ${meterSheetOpen ? 'is-open' : ''}`}
+            role="dialog"
+            aria-label="Select time signature"
+            aria-hidden={!meterSheetOpen}
+          >
+            <div className="meter-sheet-header">
+              <span>02 / TIME SIGNATURE CATALOG</span>
+              <button
+                type="button"
+                className="meter-sheet-close"
+                tabIndex={meterSheetOpen ? 0 : -1}
+                onClick={() => setMeterSheetOpen(false)}
+              >
+                ESC ×
+              </button>
             </div>
-          )}
+            <div className="meter-sheet-grid">
+              {TIME_SIGNATURES.map((ts, idx) => (
+                <button
+                  key={ts.id}
+                  type="button"
+                  tabIndex={meterSheetOpen ? 0 : -1}
+                  className={`meter-sheet-item ${idx === meterIndex ? 'is-selected' : ''}`}
+                  onClick={() => {
+                    applyMeterIndex(idx)
+                    setMeterSheetOpen(false)
+                  }}
+                >
+                  <span className="meter-sheet-label">{ts.label}</span>
+                  <span className="meter-sheet-beats">{ts.beats}B</span>
+                </button>
+              ))}
+            </div>
+          </div>
         </section>
 
-        {/* RIGHT COLUMN: BEAT SEQUENCE MATRIX + SUBDIVISION PALETTE */}
-        <section className="col-right" aria-label="Beat Sequence and Subdivisions">
+        {/* RIGHT COLUMN: BEAT SEQUENCE MATRIX + SMOOTH COLLAPSIBLE SUBDIVISION PALETTE */}
+        <section
+          className={`col-right ${isEditing ? 'is-editing' : ''}`}
+          aria-label="Beat Sequence and Subdivisions"
+        >
           {/* 03 / BEAT SEQUENCE */}
-          <div className="cell cell-beats">
+          <div className={`cell cell-beats ${!isEditing ? 'cell-beats--full' : ''}`}>
             <div className="cell-kicker cell-kicker--padded">
               <span>03 / BEAT SEQUENCE</span>
-              <span className="kicker-right kicker-mono">
-                {isPlaying && activeBeat >= 0 ? padTwo(activeBeat + 1) : '--'} /{' '}
-                {padTwo(currentMeter.beats)}
-              </span>
+              <div className="beats-kicker-right">
+                {!isEditing && <span className="kicker-edit-hint">CLICK BEAT TO EDIT</span>}
+                <span className="kicker-mono">
+                  {isPlaying && activeBeat >= 0 ? padTwo(activeBeat + 1) : '--'} /{' '}
+                  {padTwo(currentMeter.beats)}
+                </span>
+              </div>
             </div>
 
-            <div
-              className={`beats-grid ${currentMeter.beats > 4 ? 'beats-grid--dense' : ''}`}
-              style={
-                {
-                  '--desktop-beat-cols': desktopBeatCols,
-                  '--mobile-beat-cols': mobileBeatCols,
-                } as React.CSSProperties
-              }
-            >
-              {Array.from({ length: currentMeter.beats }, (_, idx) => {
-                const subId = subdivisions[idx] ?? 'quarter'
-                const isActive = isPlaying && activeBeat === idx
-                const isSelected = selectedBeat === idx
-                const isAccentBeat = idx === 0 && accentEnabled
+            <div className="beats-grid-clip">
+              <div
+                className={`beats-grid ${currentMeter.beats > 4 ? 'beats-grid--dense' : ''}`}
+                style={
+                  {
+                    '--desktop-beat-cols': desktopBeatCols,
+                    '--mobile-beat-cols': mobileBeatCols,
+                  } as React.CSSProperties
+                }
+              >
+                {Array.from({ length: currentMeter.beats }, (_, idx) => {
+                  const subId = subdivisions[idx] ?? 'quarter'
+                  const isActive = isPlaying && activeBeat === idx
+                  const isSelected = selectedBeat === idx
+                  const isAccentBeat = idx === 0 && accentEnabled
 
-                return (
-                  <button
-                    key={idx}
-                    type="button"
-                    className={[
-                      'beat-tile',
-                      isSelected ? 'is-selected' : '',
-                      isActive ? (activeHasSound ? 'is-playing' : 'is-playing-rest') : '',
-                      isAccentBeat ? 'is-accent' : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' ')}
-                    aria-pressed={isSelected}
-                    aria-label={`Beat ${padTwo(idx + 1)}, ${SUBDIVISION_MAP[subId].name}`}
-                    onClick={() => setSelectedBeat(idx)}
-                  >
-                    <div className="beat-tile-top">
-                      <span className="beat-tile-num">{padTwo(idx + 1)}</span>
-                      <div className="beat-tile-badges">
-                        {isAccentBeat && <span className="beat-badge beat-badge--acc">ACC</span>}
-                        {isSelected && <span className="beat-badge beat-badge--edit">EDIT</span>}
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      className={[
+                        'beat-tile',
+                        isSelected ? 'is-selected' : '',
+                        isActive ? (activeHasSound ? 'is-playing' : 'is-playing-rest') : '',
+                        isAccentBeat ? 'is-accent' : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                      aria-pressed={isSelected}
+                      aria-label={`Beat ${padTwo(idx + 1)}, ${SUBDIVISION_MAP[subId].name}. Click to ${isSelected ? 'close' : 'open'} subdivision editor.`}
+                      onClick={() => handleToggleBeatEdit(idx)}
+                    >
+                      <div className="beat-tile-top">
+                        <span className="beat-tile-num">{padTwo(idx + 1)}</span>
+                        <div className="beat-tile-badges">
+                          {isAccentBeat && <span className="beat-badge beat-badge--acc">ACC</span>}
+                          {isSelected && <span className="beat-badge beat-badge--edit">EDIT</span>}
+                        </div>
                       </div>
-                    </div>
 
-                    <div className="beat-tile-icon-wrap">
-                      <RhythmIcon type={subId} className="beat-tile-icon" />
-                    </div>
+                      <div className="beat-tile-icon-wrap">
+                        <RhythmIcon type={subId} className="beat-tile-icon" />
+                      </div>
 
-                    <BeatTimelineDots
-                      subdivisionId={subId}
-                      isActiveBeat={isActive}
-                      activeSubIndex={activeSub}
-                    />
-                  </button>
-                )
-              })}
+                      <BeatTimelineDots
+                        subdivisionId={subId}
+                        isActiveBeat={isActive}
+                        activeSubIndex={activeSub}
+                      />
+                    </button>
+                  )
+                })}
+              </div>
             </div>
           </div>
 
-          {/* 04 / SUBDIVISION PALETTE */}
-          <div className="cell cell-subdivisions">
-            <div className="sub-header">
-              <div className="sub-header-left">
-                <span className="sub-kicker">04 / SUBDIVISION</span>
-                <span className="sub-active-pill">
-                  BEAT {padTwo(selectedBeat + 1)}
-                  <span className="sub-active-detail"> · {selectedPattern.name.toUpperCase()}</span>
-                </span>
-              </div>
-              <button
-                type="button"
-                className="sub-apply-all-btn"
-                onClick={handleApplyToAll}
-                title="Apply current subdivision to all beats"
-              >
-                APPLY ALL
-              </button>
-            </div>
-
-            <div className="sub-grid">
-              {SUBDIVISION_PATTERNS.map((pattern) => {
-                const isSelected = selectedPatternId === pattern.id
-                return (
+          {/* 04 / SUBDIVISION PALETTE (Smooth CSS Grid drawer transition) */}
+          <div className="sub-drawer-shell" aria-hidden={!isEditing}>
+            <div className="cell cell-subdivisions">
+              <div className="sub-header">
+                <div className="sub-header-left">
+                  <span className="sub-kicker">04 / SUBDIVISION</span>
+                  <span className="sub-active-pill">
+                    BEAT {padTwo(displayEditBeat + 1)}
+                    <span className="sub-active-detail">
+                      {' '}
+                      · {displayPattern.name.toUpperCase()}
+                    </span>
+                  </span>
+                </div>
+                <div className="sub-header-actions">
                   <button
-                    key={pattern.id}
                     type="button"
-                    className={`sub-tile ${isSelected ? 'is-selected' : ''}`}
-                    aria-label={pattern.name}
-                    aria-pressed={isSelected}
-                    title={pattern.name}
-                    onClick={() => handleSelectSubdivision(pattern.id)}
+                    tabIndex={isEditing ? 0 : -1}
+                    className="sub-apply-all-btn"
+                    onClick={handleApplyToAll}
+                    title="Apply current subdivision to all beats"
                   >
-                    <RhythmIcon type={pattern.id} className="sub-tile-icon" />
-                    <span className="sub-tile-label">{pattern.shortLabel}</span>
+                    APPLY ALL
                   </button>
-                )
-              })}
+                  <button
+                    type="button"
+                    tabIndex={isEditing ? 0 : -1}
+                    className="sub-close-btn"
+                    onClick={() => setSelectedBeat(null)}
+                    aria-label="Exit beat editing mode"
+                    title="Exit edit mode (Esc)"
+                  >
+                    DONE ×
+                  </button>
+                </div>
+              </div>
+
+              <div className="sub-grid-clip">
+                <div className="sub-grid">
+                  {SUBDIVISION_PATTERNS.map((pattern) => {
+                    const isSelected = displayPatternId === pattern.id
+                    return (
+                      <button
+                        key={pattern.id}
+                        type="button"
+                        tabIndex={isEditing ? 0 : -1}
+                        className={`sub-tile ${isSelected ? 'is-selected' : ''}`}
+                        aria-label={pattern.name}
+                        aria-pressed={isSelected}
+                        title={pattern.name}
+                        onClick={() => handleSelectSubdivision(pattern.id)}
+                      >
+                        <RhythmIcon type={pattern.id} className="sub-tile-icon" />
+                        <span className="sub-tile-label">{pattern.shortLabel}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
             </div>
           </div>
         </section>
