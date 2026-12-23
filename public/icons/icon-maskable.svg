@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Full-bleed archival paper ground for Android adaptive maskable icons -->
+  <rect width="512" height="512" fill="#F3EFE6" />
+
+  <!-- Scaled to 82% centered inside Android's 80% safe-zone circle -->
+  <g transform="translate(256 256) scale(0.82) translate(-256 -256)">
+    <line x1="88" y1="416" x2="424" y2="416" stroke="#111111" stroke-width="10" />
+    <polygon points="196,104 316,104 384,416 128,416" fill="#111111" />
+    <polygon points="222,138 290,138 334,358 178,358" fill="#F3EFE6" />
+    <line x1="256" y1="158" x2="256" y2="338" stroke="#111111" stroke-width="6" opacity="0.22" />
+    <polygon points="138.9,366 373.1,366 384,416 128,416" fill="#F5C316" />
+    <polygon points="140.0,361 372.0,361 374.2,371 137.8,371" fill="#111111" />
+    <line x1="256" y1="366" x2="374" y2="108" stroke="#E63312" stroke-width="26" stroke-linecap="round" />
+    <g transform="translate(324, 217) rotate(24.6)">
+      <rect x="-40" y="-24" width="80" height="48" fill="#1644B8" />
+      <rect x="-40" y="-24" width="80" height="48" fill="none" stroke="#111111" stroke-width="8" />
+      <rect x="-14" y="-8" width="28" height="16" fill="#F3EFE6" />
+    </g>
+    <circle cx="374" cy="108" r="20" fill="#E63312" />
+    <circle cx="256" cy="366" r="22" fill="#111111" />
+    <circle cx="256" cy="366" r="7" fill="#F3EFE6" />
+  </g>
+</svg>

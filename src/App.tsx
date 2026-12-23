@@ -100,6 +100,44 @@ export function App() {
     })
   }, [bpm, currentMeter.beats, subdivisions, accentEnabled])
 
+  // Keep screen awake on mobile PWA while metronome is playing
+  useEffect(() => {
+    if (!isPlaying || !('wakeLock' in navigator)) return
+
+    let sentinel: WakeLockSentinel | null = null
+    let cancelled = false
+
+    const requestLock = async () => {
+      try {
+        const lock = await navigator.wakeLock.request('screen')
+        if (cancelled) {
+          await lock.release()
+          return
+        }
+        sentinel = lock
+      } catch {
+        // Wake Lock may be unavailable in low-battery or unsupported browsers
+      }
+    }
+
+    void requestLock()
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible' && !cancelled) {
+        void requestLock()
+      }
+    }
+    document.addEventListener('visibilitychange', handleVisibility)
+
+    return () => {
+      cancelled = true
+      document.removeEventListener('visibilitychange', handleVisibility)
+      if (sentinel) {
+        void sentinel.release().catch(() => {})
+      }
+    }
+  }, [isPlaying])
+
   const clampBpm = useCallback((val: number) => {
     return Math.max(MIN_BPM, Math.min(MAX_BPM, Math.round(val)))
   }, [])

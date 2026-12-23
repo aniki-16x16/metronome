@@ -42,7 +42,9 @@ body {
   -moz-osx-font-smoothing: grayscale;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-touch-callout: none;
   touch-action: manipulation;
+  overscroll-behavior: none;
   overflow-x: hidden;
 }
 
